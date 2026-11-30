@@ -2920,30 +2920,46 @@
   flex: 0 0 auto;
 }
 
-
-/* VANMOTION_MONITOR_SYNC_V2_20261130 — original geometry, dark inner bezel. */
-.page .heroMonitorScreen {
+/* VANMOTION_MONITOR_SYNC_V5_20261130 — video-only fit, original bezel. */
+.page .heroMonitorScreen > .heroMonitorVideo,
+.page .heroMonitorScreen > iframe,
+.page .heroMonitorScreen > video {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
   border: 0 !important;
   outline: none !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
-  background: #050505 !important;
+  transform: none !important;
+  box-sizing: border-box !important;
   overflow: hidden !important;
+  background: #050505 !important;
+  /* A subpixel seam can be exposed by a transformed video/iframe layer.
+     Clip only that layer by one CSS pixel at the top and bottom. */
+  clip-path: inset(1px 0 1px 0) !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
-.page .heroMonitorScreen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  box-sizing: border-box;
-  border: 3px solid #050505;
-  pointer-events: none;
+.page .heroMonitorScreen > video {
+  object-fit: cover !important;
+  object-position: center !important;
 }
-.page .heroMonitorScreen .heroMonitorVideo,
-.page .heroMonitorScreen iframe {
+.page .heroMonitorScreen > .heroMonitorVideo > iframe {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
   border: 0 !important;
   outline: none !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
   background: #000 !important;
 }
-
-/* VANMOTION_MONITOR_SYNC_V3_20261130: marco interior uniforme, sin cambiar homografía. */
