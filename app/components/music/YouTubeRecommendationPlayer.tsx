@@ -339,6 +339,9 @@ export default function YouTubeRecommendationPlayer({
       try {
         const state = player.getPlayerState?.();
         const actual = player.getCurrentTime?.();
+        // VM V2: do not interrupt buffering with a new seek. A paused
+        // master still reaches the normal pause branch below.
+        if (sync.playing && state === 3) return;
         const target = Math.max(0, sync.seconds + (sync.playing
           ? Math.max(0, (performance.now() - sync.sentAt) / 1000)
           : 0));

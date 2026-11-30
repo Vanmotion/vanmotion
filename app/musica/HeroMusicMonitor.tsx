@@ -500,6 +500,7 @@ function VimeoMirrorFrame({
         border: 0,
         pointerEvents: "none",
         background: "#000",
+        zIndex: 1,
         opacity: 1,
       }}
     />
@@ -607,6 +608,8 @@ export default function HeroMusicMonitor({
     let ratePending = false;
     let currentRate = 1;
     let targetReady = false;
+    let targetBuffering = false;
+    let targetHasPlayed = false;
     // Never reveal a fresh Vimeo mirror until it follows the source clock.
     // This applies after changing language, route and in every browser.
     let initialAligned = false;
@@ -624,6 +627,8 @@ export default function HeroMusicMonitor({
     let onSourceTime = () => {};
     let onTargetPlaying = () => {};
     let onTargetSeeked = () => {};
+    let onTargetBufferStart = () => {};
+    let onTargetBufferEnd = () => {};
 
     const sync = async (force = false) => {
       const sourcePlayer = source;
@@ -659,6 +664,8 @@ export default function HeroMusicMonitor({
         setRecommendationVideoTime(sourceTime);
         setRecommendationVideoState(recommendationVideoId, !sourcePaused);
 
+        // VM V3: buffering blocks seeks, not play/pause commands.
+
         // The floating player keeps playing while the Music page unmounts.
         // On return the projected iframe starts at t=0. Vimeo can reject a
         // seek before its video is playable: a failed seek MUST NOT suppress
@@ -686,6 +693,9 @@ export default function HeroMusicMonitor({
           void targetPlayer.pause().catch(() => {});
         }
 
+        // VM V3: wait for actual playback, not a shared initial time of zero.
+        if (targetBuffering || !targetHasPlayed) return;
+
         // Safari: alinear antes de mostrar la proyección.
         if (!initialAligned) {
           if (!Number.isFinite(targetTime)) return;
@@ -694,11 +704,11 @@ export default function HeroMusicMonitor({
 
           const initialDrift = sourceTime - targetTime;
 
-          if (Math.abs(initialDrift) > 0.45) {
+          if (Math.abs(initialDrift) > 0.65) {
             if (
               !seeking &&
               (lastSeek === 0 ||
-                performance.now() - lastSeek > 700)
+                performance.now() - lastSeek > 2200)
             ) {
               seeking = true;
               lastSeek = performance.now();
@@ -772,7 +782,7 @@ export default function HeroMusicMonitor({
           !seeking &&
           (sourcePaused || !targetPaused) &&
           Math.abs(drift) > tolerance &&
-          (force || Math.abs(drift) > 2 || performance.now() - lastSeek > 1200)
+          (lastSeek === 0 || performance.now() - lastSeek > (force ? 1500 : 2200))
         ) {
           seeking = true;
           lastSeek = performance.now();
@@ -939,6 +949,9 @@ export default function HeroMusicMonitor({
 
           targetReady = true;
           onTargetPlaying = () => {
+            targetBuffering = false;
+            targetHasPlayed = true;
+            void sync(true);
             if (initialAligned) {
               setProjectionReadyFor(recommendationVideoId);
             }
@@ -948,8 +961,17 @@ export default function HeroMusicMonitor({
               setProjectionReadyFor(recommendationVideoId);
             }
           };
+          onTargetBufferStart = () => {
+            targetBuffering = true;
+          };
+          onTargetBufferEnd = () => {
+            targetBuffering = false;
+            void sync(true);
+          };
           target.on("playing", onTargetPlaying);
           target.on("seeked", onTargetSeeked);
+          target.on("bufferstart", onTargetBufferStart);
+          target.on("bufferend", onTargetBufferEnd);
           connect();
           timer = window.setInterval(() => {
             connect();
@@ -980,6 +1002,8 @@ export default function HeroMusicMonitor({
       if (target) {
         target.off("playing", onTargetPlaying);
         target.off("seeked", onTargetSeeked);
+        target.off("bufferstart", onTargetBufferStart);
+        target.off("bufferend", onTargetBufferEnd);
         void target.pause().catch(() => {});
       }
     };

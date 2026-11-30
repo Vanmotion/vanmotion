@@ -2919,3 +2919,31 @@
 .contactSection .contactLink > span:last-child {
   flex: 0 0 auto;
 }
+
+
+/* VANMOTION_MONITOR_SYNC_V2_20261130 — original geometry, dark inner bezel. */
+.page .heroMonitorScreen {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: #050505 !important;
+  overflow: hidden !important;
+}
+.page .heroMonitorScreen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  border: 3px solid #050505;
+  pointer-events: none;
+}
+.page .heroMonitorScreen .heroMonitorVideo,
+.page .heroMonitorScreen iframe {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: #000 !important;
+}
+
+/* VANMOTION_MONITOR_SYNC_V3_20261130: marco interior uniforme, sin cambiar homografía. */
