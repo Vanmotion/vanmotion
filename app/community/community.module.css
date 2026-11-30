@@ -1838,3 +1838,158 @@
     font-size: 9px;
   }
 }
+
+
+/* VANMOTION COMMUNITY PREMIUM V15 — scoped to open forum */
+.panelBackdrop { display: grid; place-items: center; padding: 55px 18px 90px; }
+.forumPanel { position: relative; inset: auto; width: min(1120px, 100%); max-height: min(calc(100dvh - 145px), 930px); overflow: auto; overscroll-behavior: contain; padding: clamp(20px, 4vw, 48px); border: 1px solid #55462f; background: #0c0c0c; color: #f3f0ea; box-shadow: 0 24px 100px #000b; outline: none; }
+.v15Header { padding-bottom: 26px; border-bottom: 1px solid #34312c; }
+.v15Toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #c9a86a; font-size: 10px; letter-spacing: .14em; }
+.v15Kicker { color: #c9a86a; font-size: 10px; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; }
+.v15Header h3 { margin: 20px 0 10px; font-size: clamp(44px, 7vw, 88px); font-weight: 550; letter-spacing: -.06em; line-height: .96; }
+.v15Header h3 span { color: #c9a86a; }
+.v15Header p { max-width: 700px; color: #b7b3ac; font-size: 15px; line-height: 1.7; margin: 0; }
+.v15SectionHead { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin: 28px 0 18px; }
+.v15SectionHead h3, .v15SectionHead h4 { margin: 0; font-size: clamp(19px, 2.5vw, 27px); font-weight: 550; letter-spacing: -.03em; }
+.v15SectionHead > span { font-size: 10px; letter-spacing: .1em; color: #c9a86a; }
+.v15Primary, .forumPanel .v15Primary { border: 1px solid #9a8151; background: #17130e; color: #e4c995; min-height: 44px; padding: 11px 16px; font-size: 11px; font-weight: 650; letter-spacing: .07em; cursor: pointer; transition: background .2s, border-color .2s; }
+.v15Primary:hover { background: #292015; border-color: #e4c995; }
+.v15Primary:disabled, .forumPanel button:disabled { opacity: .5; cursor: not-allowed; }
+.v15Grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.v15Card { min-width: 0; display: flex; flex-direction: column; border: 1px solid #36322d; background: #111; transition: border-color .25s, background .25s; }
+.v15Card:hover { border-color: #8d744b; background: #151413; }
+.v15Featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.v15Featured:not(:has(.v15Cover)) { grid-template-columns: 1fr; }
+.v15Cover { overflow: hidden; border: 0; padding: 0; background: #151515; display: block; width: 100%; aspect-ratio: 16 / 9; cursor: pointer; }
+.v15Featured .v15Cover { height: 100%; aspect-ratio: auto; min-height: 280px; }
+.v15Cover img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .5s ease; }
+.v15Cover:hover img { transform: scale(1.035); }
+.v15CardContent { display: flex; flex-direction: column; gap: 12px; padding: clamp(18px, 3vw, 30px); min-width: 0; }
+.v15CardContent h4 { font-size: clamp(21px, 2.5vw, 30px); font-weight: 550; letter-spacing: -.035em; line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
+.v15CardContent h4 button { color: inherit; text-align: left; font: inherit; background: transparent; padding: 0; border: 0; cursor: pointer; }
+.v15CardContent p { margin: 0; color: #b7b3ac; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.v15Meta { color: #aaa59b; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.v15CardFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #37322a; padding-top: 12px; margin-top: auto; }
+.v15TextButton { color: #d3b57d; background: transparent; border: 0; padding: 8px 0; min-height: 36px; font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; }
+.v15TextButton:hover { text-decoration: underline; }
+.v15Detail { max-width: 900px; margin: auto; }
+.v15ArticleHead { padding: 28px 0 24px; }
+.v15ArticleHead h2 { font-size: clamp(30px, 5vw, 62px); font-weight: 550; letter-spacing: -.045em; line-height: 1.1; overflow-wrap: anywhere; margin: 12px 0 18px; }
+.v15Gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 28px; }
+.v15Gallery button { border: 1px solid #37322a; background: #111; padding: 0; cursor: zoom-in; min-width: 0; overflow: hidden; }
+.v15Gallery button:first-child { grid-column: 1 / -1; }
+.v15Gallery img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; }
+.v15Body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: clamp(15px, 1.6vw, 18px); line-height: 1.85; color: #ded9d1; max-width: 76ch; }
+.v15Conversation { border-top: 1px solid #55462f; margin-top: 34px; }
+.v15Muted { color: #b7b3ac; font-size: 14px; line-height: 1.6; }
+.v15Conversation .reply, .v15Conversation .adminReply { padding: 20px; }
+.v15Conversation .reply p, .v15Conversation .adminReply p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; font-size: 15px; }
+.v15ReplyMeta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; }
+.v15ReplyMeta time { font-size: 11px; color: #aaa59b; }
+.v15Consent { display: flex; gap: 9px; align-items: flex-start; font-size: 12px; line-height: 1.5; color: #b7b3ac; }
+.v15Auth { border: 1px solid #55462f; padding: 20px; display: grid; gap: 14px; }
+.v15Auth h4, .v15Auth p { margin: 0; }
+.v15Auth p { color: #b7b3ac; font-size: 14px; }
+.v15Lightbox { position: fixed; inset: 0; z-index: 4; background: #000e; display: flex; align-items: center; justify-content: center; padding: 45px 20px; }
+.v15Lightbox img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+.v15Lightbox .closePanel { position: absolute; top: 10px; right: 15px; }
+.forumPanel button:focus-visible { outline: 2px solid #c9a86a; outline-offset: 3px; }
+@media (max-width: 800px) {
+  .panelBackdrop { padding: 45px 10px calc(79px + env(safe-area-inset-bottom, 0px)); }
+  .forumPanel { padding: 20px 16px; max-height: calc(100dvh - 124px - env(safe-area-inset-bottom, 0px)); }
+  .v15Grid, .v15Featured { grid-template-columns: minmax(0, 1fr); }
+  .v15Featured .v15Cover { aspect-ratio: 16 / 9; min-height: 0; height: auto; }
+  .v15SectionHead { flex-wrap: wrap; }
+  .v15Toolbar > span { letter-spacing: .06em; }
+  .v15CardContent { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .v15Card, .v15Cover img, .v15Primary { transition: none; } }
+
+/* VANMOTION COMMUNITY V15.1 — responsive */
+/* Keep the original landing page and shared player unchanged. */
+.panelBackdrop {
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  padding: 48px max(16px, env(safe-area-inset-right, 0px)) 88px max(16px, env(safe-area-inset-left, 0px));
+}
+.forumPanel {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #665338 #141414;
+}
+.forumPanel *, .forumPanel *::before, .forumPanel *::after { box-sizing: border-box; }
+.forumPanel .closePanel {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  justify-content: center;
+  align-items: center;
+  touch-action: manipulation;
+}
+.forumPanel .v15Header h3, .forumPanel .composerTop h3 { overflow-wrap: anywhere; }
+.forumPanel .v15Toolbar > span { min-width: 0; overflow-wrap: anywhere; }
+.forumPanel .v15TextButton { min-height: 44px; touch-action: manipulation; }
+.forumPanel .v15Primary { max-width: 100%; white-space: normal; }
+.forumPanel .v15Auth, .forumPanel .field, .forumPanel .replyComposer { min-width: 0; }
+.forumPanel .field input, .forumPanel .field textarea, .forumPanel .replyComposer textarea {
+  max-width: 100%; width: 100%; min-width: 0; font-size: 16px;
+}
+.forumPanel .v15Consent { overflow-wrap: anywhere; }
+.forumPanel .v15Consent input { flex: 0 0 auto; width: 18px; height: 18px; }
+.forumPanel .v15Lightbox img { max-width: 100%; max-height: 100%; }
+@media (min-width: 801px) and (max-width: 1180px) {
+  .panelBackdrop { padding-top: 40px; padding-bottom: 90px; }
+  .forumPanel { padding: clamp(24px, 3.5vw, 36px); }
+  .v15Header h3 { font-size: clamp(48px, 7vw, 76px); }
+  .v15Grid { gap: 16px; }
+  .v15Featured .v15Cover { min-height: 230px; }
+  .v15CardContent { padding: 22px; }
+}
+@media (max-width: 800px) {
+  .panelBackdrop { padding: max(12px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) calc(78px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+  .forumPanel { width: 100%; padding: 20px; }
+  .v15Header { padding-bottom: 20px; }
+  .v15Header h3 { font-size: clamp(36px, 9.5vw, 64px); margin: 12px 0; }
+  .v15Header p { font-size: 14px; line-height: 1.65; }
+  .v15SectionHead { margin: 22px 0 14px; gap: 12px; }
+  .v15Grid, .v15Featured { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .v15Featured .v15Cover { min-height: 0; height: auto; aspect-ratio: 16 / 9; }
+  .v15CardContent h4 { font-size: clamp(21px, 5vw, 29px); }
+  .v15ArticleHead { padding: 18px 0; }
+  .v15ArticleHead h2 { font-size: clamp(28px, 7vw, 48px); }
+  .v15Body { font-size: 16px; line-height: 1.75; }
+  .v15Gallery { gap: 8px; }
+  .v15Conversation .reply, .v15Conversation .adminReply { padding: 14px; }
+  .forumPanel .composerFoot { flex-wrap: wrap; gap: 12px; }
+  .forumPanel .replyComposer button { min-height: 44px; max-width: 100%; white-space: normal; }
+}
+@media (max-width: 480px) {
+  .forumPanel { padding: 16px; }
+  .v15SectionHead { align-items: stretch; flex-direction: column; }
+  .v15SectionHead .v15Primary { width: 100%; }
+  .v15CardContent { padding: 16px; }
+  .v15Gallery { grid-template-columns: minmax(0, 1fr); }
+  .v15Auth { padding: 14px; }
+  .forumPanel .replyComposer button, .forumPanel .composerFoot button { width: 100%; align-self: stretch; }
+  .forumPanel .v15Toolbar { flex-wrap: wrap; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .panelBackdrop { padding-top: 8px; padding-bottom: 64px; }
+  .forumPanel { padding: 16px 22px; }
+  .v15Header h3 { font-size: clamp(30px, 6vw, 48px); margin: 8px 0; }
+  .v15Header { padding-bottom: 12px; }
+  .v15SectionHead { margin-top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forumPanel *, .forumPanel *::before, .forumPanel *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; }
+}

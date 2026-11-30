@@ -51,6 +51,7 @@ type CommunityTopic = {
     CommunityAttachment[];
   createdAt: string;
   updatedAt: string;
+  _count?: { replies: number };
 };
 
 type CommunityReply = {
@@ -164,6 +165,16 @@ export default function CommunityForum({ language: initialLanguage }: { language
   const [topics, setTopics] =
     useState<CommunityTopic[]>([]);
   const [topicsLoaded, setTopicsLoaded] = useState(false);
+  const [topicsError, setTopicsError] = useState(false);
+  const [reloadTopics, setReloadTopics] = useState(0);
+  const [repliesLoading, setRepliesLoading] = useState(false);
+  const [repliesError, setRepliesError] = useState(false);
+  const [reloadReplies, setReloadReplies] = useState(0);
+  const [replyAuth, setReplyAuth] = useState(false);
+  const [replySending, setReplySending] = useState(false);
+  const replyBusy = useRef(false);
+  const panelRef = useRef<HTMLElement>(null);
+  const [expandedImage, setExpandedImage] = useState<CommunityAttachment | null>(null);
 
   const [selectedTopic, setSelectedTopic] =
     useState<CommunityTopic | null>(null);
@@ -270,58 +281,58 @@ export default function CommunityForum({ language: initialLanguage }: { language
   }, [activeForum, language, replies, selectedTopic, topics]);
 
   useEffect(() => {
+    if (!activeForum) return;
+    const controller = new AbortController();
+    setTopicsLoaded(false);
+    setTopicsError(false);
     async function loadTopics() {
       try {
-        const response = await fetch(
-          "/api/community/topics",
-        );
-
-        const data =
-          await response.json();
-
-        if (!response.ok) throw new Error("No se pudieron cargar los temas");
-        setTopics(data.topics || []);
-        setTopicsLoaded(true);
-      } catch (error) {
-        console.error(
-          "COMMUNITY_LOAD_TOPICS_ERROR",
-          error,
-        );
+        const response = await fetch(`/api/community/topics?category=${activeForum}`, { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load topics");
+        const data = await response.json();
+        if (!controller.signal.aborted) { setTopics(data.topics || []); setTopicsLoaded(true); }
+      } catch {
+        if (!controller.signal.aborted) setTopicsError(true);
       }
     }
+    void loadTopics();
+    return () => controller.abort();
+  }, [activeForum, reloadTopics]);
 
-    loadTopics();
-  }, []);
+  const selectedTopicId = selectedTopic?.id;
+  useEffect(() => {
+    setReplies([]);
+    setRepliesError(false);
+    if (!selectedTopicId) { setRepliesLoading(false); return; }
+    const controller = new AbortController();
+    setRepliesLoading(true);
+    async function loadReplies() {
+      try {
+        const response = await fetch(`/api/community/replies?topicId=${selectedTopicId}`, { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load replies");
+        const data = await response.json();
+        if (!controller.signal.aborted) setReplies(data.replies || []);
+      } catch {
+        if (!controller.signal.aborted) setRepliesError(true);
+      } finally {
+        if (!controller.signal.aborted) setRepliesLoading(false);
+      }
+    }
+    void loadReplies();
+    return () => controller.abort();
+  }, [selectedTopicId, reloadReplies]);
 
   useEffect(() => {
-    async function loadReplies() {
-      if (!selectedTopic?.id) {
-        setReplies([]);
-        return;
-      }
+    panelRef.current?.scrollTo({ top: 0 });
+    if (activeForum) panelRef.current?.focus({ preventScroll: true });
+  }, [activeForum, selectedTopicId, showComposer]);
 
-      try {
-        const response = await fetch(
-          `/api/community/replies?topicId=${selectedTopic.id}`,
-        );
-
-        const data =
-          await response.json();
-
-        setReplies(
-          data.replies || [],
-        );
-
-      } catch (error) {
-        console.error(
-          "COMMUNITY_LOAD_REPLIES_ERROR",
-          error,
-        );
-      }
-    }
-
-    loadReplies();
-  }, [selectedTopic]);
+  const dateLabel = (value: string) => new Intl.DateTimeFormat(language === "es" ? "es-ES" : "en-GB", { dateStyle: "medium", timeZone: "Europe/Madrid" }).format(new Date(value));
+  const authorLabel = (author: CommunityAuthor) => author?.displayName || author?.username || t("Community member", "Miembro de la comunidad");
+  const excerpt = (value: string) => {
+    const clean = value.replace(/\s+/g, " ").trim();
+    return clean.length > 230 ? clean.slice(0, 227).trimEnd() + "…" : clean;
+  };
 
   const content =
     activeForum
@@ -348,62 +359,75 @@ export default function CommunityForum({ language: initialLanguage }: { language
   }
 
   function openForum(forum: ForumKey) {
+    setTopics([]);
+    setTopicsLoaded(false);
+    setTopicsError(false);
     setActiveForum(forum);
     setHighlightedForum(null);
     resetComposer();
   }
 
   function closePanel() {
+    if (replyBusy.current || loading) return;
+    closeTopic();
     setActiveForum(null);
     resetComposer();
-    setSelectedTopic(null);
   }
 
   function closeTopic() {
+    if (replyBusy.current || loading) return;
     setAllowReplyTranslation(false);
+    setReplyText("");
+    setReplyAuth(false);
+    setExpandedImage(null);
+    setError("");
+    setAuthStep("topic");
     setSelectedTopic(null);
   }
 
+  function openTopic(topic: CommunityTopic) {
+    setReplyText("");
+    setReplies([]);
+    setRepliesLoading(true);
+    setReplyAuth(false);
+    setError("");
+    setAuthStep("topic");
+    setSelectedTopic(topic);
+  }
+
   async function sendReply() {
-    if (!replyText.trim() || !selectedTopic?.id) {
-      return;
-    }
-
+    if (!replyText.trim() || !selectedTopic?.id || replyBusy.current || repliesLoading || repliesError || selectedTopic.status !== "OPEN") return;
+    replyBusy.current = true;
+    setReplySending(true);
+    setError("");
+    const topicId = selectedTopic.id;
     try {
-      const response = await fetch(
-        "/api/community/replies",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type":
-              "application/json",
-          },
-          body: JSON.stringify({
-            body: replyText,
-            topicId: selectedTopic.id,
-            allowAutoTranslation: allowReplyTranslation,
-          }),
-        },
-      );
-
-      const data =
-        await response.json();
-
-      if (response.ok) {
-        setReplies([
-          ...replies,
-          data.reply,
-        ]);
-
-        setReplyText("");
-        setAllowReplyTranslation(false);
+      const response = await fetch("/api/community/replies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ body: replyText, topicId, allowAutoTranslation: allowReplyTranslation }),
+      });
+      if (response.status === 401) {
+        setReplyAuth(true);
+        setAuthStep("identity");
+        setCode("");
+        return;
       }
-
-    } catch (error) {
-      console.error(
-        "COMMUNITY_SEND_REPLY_ERROR",
-        error,
-      );
+      if (!response.ok) {
+        setError(response.status === 409 ? t("This conversation is closed.", "Esta conversación está cerrada.") : t("Could not send your reply. Please try again.", "No se pudo enviar tu respuesta. Inténtalo de nuevo."));
+        return;
+      }
+      const data = await response.json();
+      if (!data.reply?.id) throw new Error("Missing reply");
+      setReplies(previous => [...previous.filter(item => item.id !== data.reply.id), data.reply]);
+      setTopics(previous => previous.map(item => item.id === topicId ? { ...item, _count: { replies: (item._count?.replies ?? replies.length) + 1 } } : item));
+      setReplyText("");
+      setAllowReplyTranslation(false);
+    } catch {
+      setError(t("Connection error. Please try again.", "Error de conexión. Inténtalo de nuevo."));
+    } finally {
+      replyBusy.current = false;
+      setReplySending(false);
     }
   }
 
@@ -497,6 +521,7 @@ export default function CommunityForum({ language: initialLanguage }: { language
       }
 
       setAuthStep("authenticated");
+      if (replyAuth) setReplyAuth(false);
     } catch {
       setError(
         t('Connection error. Please try again.', 'Error de conexión. Inténtalo de nuevo.'),
@@ -580,312 +605,85 @@ export default function CommunityForum({ language: initialLanguage }: { language
             className={
               styles.forumPanel
             }
-            onClick={(event) =>
-              event.stopPropagation()
-            }
+            ref={panelRef}
+            tabIndex={-1}
+            aria-label={categoryLabel(activeForum)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                if (expandedImage) setExpandedImage(null);
+                else if (selectedTopic) closeTopic();
+                else closePanel();
+              }
+            }}
+            onClick={(event) => event.stopPropagation()}
           >
             {selectedTopic ? (
-              <>
-                <div
-                  className={
-                    styles.topicDetail
-                  }
-                >
-                  <button
-                    type="button"
-                    onClick={
-                      closeTopic
-                    }
-                    className={
-                      styles.topicBack
-                    }
-                  >
-                    {t("← BACK", "← VOLVER")}
-                  </button>
-
-                   <h2>
-                     {displayPart(selectedTopic.title, "topic-title", selectedTopic.id)}
-                   </h2>
-
-                   <p>
-                     {displayPart(selectedTopic.body, "topic-body", selectedTopic.id)}
-                   </p>
-                   {(isTranslated(selectedTopic.title, "topic-title", selectedTopic.id) ||
-                     isTranslated(selectedTopic.body, "topic-body", selectedTopic.id)) && (
-                     <button type="button" className={styles.translationToggle}
-                       onClick={() => toggleOriginal("topic", selectedTopic.id)}>
-                       {showOriginal[originalKey("topic", selectedTopic.id)]
-                         ? t("View translation", "Ver traducción")
-                         : t("Automatically translated · View original", "Traducido automáticamente · Ver original")}
-                     </button>
-                   )}
-
-                  {selectedTopic.attachments?.map(
-                    (image: CommunityAttachment) => (
-                      <Image
-                        key={image.id}
-                        src={image.url}
-                        alt={
-                          selectedTopic.title
-                        }
-                        width={600}
-                        height={400}
-                      />
-                    ),
-                  )}
-
-                  <div
-                    className={
-                      styles.topicRepliesTitle
-                    }
-                  >
-                    {t("REPLIES", "RESPUESTAS")}
-                  </div>
-
-                  <div
-                    className={
-                      styles.replyList
-                    }
-                  >
-                    {replies.map(
-                      (reply) => (
-                        <article
-                          key={reply.id}
-                          className={
-                            reply.author?.role === "ADMIN"
-                              ? styles.adminReply
-                              : styles.reply
-                          }
-                        >
-                          <strong>
-                            {reply.author?.username}
-                          </strong>
-
-                           <p>
-                             {displayPart(reply.body, "reply-body", reply.id)}
-                           </p>
-                           {isTranslated(reply.body, "reply-body", reply.id) && (
-                             <button type="button" className={styles.translationToggle}
-                               onClick={() => toggleOriginal("reply", reply.id)}>
-                               {showOriginal[originalKey("reply", reply.id)]
-                                 ? t("View translation", "Ver traducción")
-                                 : t("Automatically translated · View original", "Traducido automáticamente · Ver original")}
-                             </button>
-                           )}
-                        </article>
-                      ),
-                    )}
-                  </div>
-
-                  <div
-                    className={
-                      styles.replyComposer
-                    }
-                  >
-                    <textarea
-                      value={replyText}
-                      onChange={(event) =>
-                        setReplyText(
-                          event.target.value,
-                        )
-                      }
-                      placeholder={t('Write your opinion...', 'Escribe tu opinión...')}
-                      rows={4}
-                    />
-
-                    <label style={{ display: "flex", gap: 9, alignItems: "flex-start", fontSize: 12, lineHeight: 1.5, cursor: "pointer" }}>
-                      <input type="checkbox" checked={allowReplyTranslation}
-                        onChange={(event) => setAllowReplyTranslation(event.target.checked)} />
-                      <span>{t("Allow translation of this reply using MyMemory (external service that may retain and share the text).", "Permito traducir esta respuesta mediante MyMemory (servicio externo que puede conservar y compartir el texto).")}</span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={sendReply}
-                    >
-                      {t("SEND", "ENVIAR")}
-                    </button>
-                  </div>
+              <div className={styles.v15Detail}>
+                <div className={styles.v15Toolbar}>
+                  <button type="button" className={styles.v15TextButton} onClick={closeTopic} disabled={replySending || loading}>{t("← Back to topics", "← Volver a publicaciones")}</button>
+                  <span>{categoryLabel(activeForum)} / VANMOTION</span>
+                  <button type="button" className={styles.closePanel} onClick={closePanel} disabled={replySending || loading} aria-label={t("Close", "Cerrar")}>×</button>
                 </div>
-              </>
+                <header className={styles.v15ArticleHead}>
+                  <span className={styles.v15Kicker}>{categoryLabel(activeForum)} · {t("COMMUNITY PROJECT", "PROYECTO DE LA COMUNIDAD")}</span>
+                  <h2>{displayPart(selectedTopic.title, "topic-title", selectedTopic.id)}</h2>
+                  <div className={styles.v15Meta}>{authorLabel(selectedTopic.author)} · {dateLabel(selectedTopic.createdAt)}</div>
+                </header>
+                {!!selectedTopic.attachments?.length && <div className={styles.v15Gallery}>
+                  {selectedTopic.attachments.map(image => <button type="button" key={image.id} onClick={() => setExpandedImage(image)} aria-label={t("Enlarge image", "Ampliar imagen")}><Image src={image.url} alt={selectedTopic.title} width={1200} height={800} sizes="(max-width: 800px) 90vw, 700px" /></button>)}
+                </div>}
+                <p className={styles.v15Body}>{displayPart(selectedTopic.body, "topic-body", selectedTopic.id)}</p>
+                {(isTranslated(selectedTopic.title, "topic-title", selectedTopic.id) || isTranslated(selectedTopic.body, "topic-body", selectedTopic.id)) && <button type="button" className={styles.translationToggle} onClick={() => toggleOriginal("topic", selectedTopic.id)}>{showOriginal[originalKey("topic", selectedTopic.id)] ? t("View translation", "Ver traducción") : t("Automatically translated · View original", "Traducido automáticamente · Ver original")}</button>}
+                <section className={styles.v15Conversation} aria-label={t("Conversation", "Conversación")}>
+                  <div className={styles.v15SectionHead}><h3>{t("Conversation", "Conversación")}</h3><span>{repliesLoading || repliesError ? "—" : replies.length} {t("REPLIES", "RESPUESTAS")}</span></div>
+                  {repliesLoading && <p role="status">{t("Loading replies…", "Cargando respuestas…")}</p>}
+                  {repliesError && <p role="alert">{t("Could not load replies.", "No se pudieron cargar las respuestas.")} <button type="button" className={styles.v15TextButton} onClick={() => setReloadReplies(n => n + 1)}>{t("Retry", "Reintentar")}</button></p>}
+                  {!repliesLoading && !repliesError && replies.length === 0 && <p className={styles.v15Muted}>{t("Start the conversation. Share your thoughts.", "Inicia la conversación. Comparte tu opinión.")}</p>}
+                  <div className={styles.replyList}>
+                    {replies.map(reply => <article key={reply.id} className={reply.author?.role === "ADMIN" ? styles.adminReply : styles.reply}>
+                      <div className={styles.v15ReplyMeta}><strong>{authorLabel(reply.author)}</strong><time dateTime={reply.createdAt}>{dateLabel(reply.createdAt)}</time></div>
+                      <p>{displayPart(reply.body, "reply-body", reply.id)}</p>
+                      {isTranslated(reply.body, "reply-body", reply.id) && <button type="button" className={styles.translationToggle} onClick={() => toggleOriginal("reply", reply.id)}>{showOriginal[originalKey("reply", reply.id)] ? t("View translation", "Ver traducción") : t("Automatically translated · View original", "Traducido automáticamente · Ver original")}</button>}
+                    </article>)}
+                  </div>
+                  {selectedTopic.status === "OPEN" ? <div className={styles.replyComposer}>
+                    <label className={styles.field}><span>{t("YOUR REPLY", "TU RESPUESTA")}</span><textarea value={replyText} onChange={event => setReplyText(event.target.value)} placeholder={t("Write your opinion…", "Escribe tu opinión…")} rows={4} maxLength={5000} disabled={replySending || loading} /></label>
+                    <label className={styles.v15Consent}><input type="checkbox" checked={allowReplyTranslation} onChange={event => setAllowReplyTranslation(event.target.checked)} disabled={replySending || loading} /><span>{t("Allow translation of this reply using MyMemory (external service that may retain and share the text).", "Permito traducir esta respuesta mediante MyMemory (servicio externo que puede conservar y compartir el texto).")}</span></label>
+                    {replyAuth ? <div className={styles.v15Auth}>
+                      <h4>{t("Join the conversation", "Únete a la conversación")}</h4>
+                      <p>{t("Sign in by email to publish. Your reply is saved in this window.", "Identifícate por correo para publicar. Tu respuesta se conserva en esta ventana.")}</p>
+                      {authStep === "code" ? <><label className={styles.field}><span>{t("ACCESS CODE", "CÓDIGO DE ACCESO")}</span><input value={code} onChange={event => setCode(event.target.value.replace(/\D/g, ""))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} /></label><button type="button" disabled={loading} onClick={verifyCode}>{t("VERIFY CODE", "VERIFICAR CÓDIGO")}</button><button type="button" disabled={loading} onClick={requestCode}>{t("RESEND CODE", "REENVIAR CÓDIGO")}</button></> : <><label className={styles.field}><span>EMAIL</span><input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} /></label><label className={styles.field}><span>{t("COMMUNITY NAME", "NOMBRE EN LA COMUNIDAD")}</span><input value={username} onChange={event => setUsername(event.target.value)} maxLength={40} autoComplete="username" /></label><button type="button" disabled={loading} onClick={requestCode}>{t("SEND CODE", "ENVIAR CÓDIGO")}</button></>}
+                    </div> : <button type="button" className={styles.v15Primary} disabled={!replyText.trim() || replySending || repliesLoading || repliesError} onClick={sendReply}>{replySending ? t("SENDING…", "ENVIANDO…") : t("PUBLISH REPLY", "PUBLICAR RESPUESTA")}</button>}
+                    {error && <p className={styles.authError} role="alert">{error}</p>}
+                  </div> : <p className={styles.v15Muted}>{t("This conversation is closed.", "Esta conversación está cerrada.")}</p>}
+                </section>
+                {expandedImage && <div className={styles.v15Lightbox} onClick={() => setExpandedImage(null)}><button type="button" className={styles.closePanel} aria-label={t("Close image", "Cerrar imagen")} onClick={() => setExpandedImage(null)}>×</button><Image src={expandedImage.url} alt={selectedTopic.title} width={1600} height={1200} sizes="95vw" onClick={event => event.stopPropagation()} /></div>}
+              </div>
             ) : !showComposer ? (
               <>
-                <div
-                  className={
-                    styles.forumPanelHead
-                  }
-                >
-                  <div>
-                    <span
-                      className={
-                        styles.forumPanelLabel
-                      }
-                    >
-                      VANMOTION COMMUNITY
-                    </span>
-
-                    <h3>
-                      {categoryLabel(activeForum)}
-                    </h3>
-                  </div>
-
-                  <div
-                    className={
-                      styles.panelIntro
-                    }
-                  >
-                    <p>
-                      {content.intro[language]}
-                    </p>
-
-                    <button
-                      type="button"
-                      className={
-                        styles.closePanel
-                      }
-                      onClick={
-                        closePanel
-                      }
-                      aria-label={t('Close', 'Cerrar')}
-                    >
-                      ×
-                    </button>
-                  </div>
+                <header className={styles.v15Header}>
+                  <div className={styles.v15Toolbar}><span className={styles.v15Kicker}>VANMOTION / COMMUNITY</span><button type="button" className={styles.closePanel} onClick={closePanel} aria-label={t("Close", "Cerrar")}>×</button></div>
+                  <h3>{categoryLabel(activeForum)}<span>.</span></h3>
+                  <p>{content.intro[language]}</p>
+                </header>
+                <div className={styles.v15SectionHead}>
+                  <h4>{t("Latest projects", "Últimas publicaciones")}</h4>
+                  <button type="button" className={styles.v15Primary} onClick={() => { setShowComposer(true); setAuthStep("topic"); setError(""); }}>{t("+ PUBLISH PROJECT", "+ PUBLICAR PROYECTO")}</button>
                 </div>
-
-                <div
-                  className={
-                    styles.topicList
-                  }
-                >
-                  {[...realTopics, ...content.topics].map(
-                    (topic) => (
-                      <button
-                        type="button"
-                        className={
-                          styles.topic
-                        }
-                        key={topic.id}
-                        onClick={() => {
-                          const realTopic =
-                            topics.find(
-                              (item) =>
-                                item.title === topic.title,
-                            );
-
-                          if (realTopic) {
-                            setSelectedTopic(
-                              realTopic,
-                            );
-                          }
-                        }}
-                      >
-
-                        <div
-                          className={
-                            styles.topicMain
-                          }
-                        >
-                          <strong>
-                             {displayPart(topic.title, "topic-title", topic.id)}
-                          </strong>
-
-                          <span>
-                            {displayPart(topic.body, "topic-body", topic.id)}
-                          </span>
-                        </div>
-
-
-
-                      </button>
-                    ),
-                  )}
-                </div>
-
-                {topicsLoaded && realTopics.length === 0 && (
-                  <p className={styles.emptyForum}>
-                    {t(
-                      "No projects published yet. Be the first to share yours.",
-                      "Aún no hay proyectos publicados. Sé el primero en compartir el tuyo.",
-                    )}
-                  </p>
-                )}
-
-                {realTopics.length > 0 && (
-                  <div
-                    className={
-                      styles.communityPosts
-                    }
-                  >
-                    <span>
-                      {t("RECENT COMMUNITY PROJECTS", "PROYECTOS RECIENTES DE LA COMUNIDAD")}
-                    </span>
-
-                    {topics
-                      .filter(
-                        (item) =>
-                          item.category === activeForum,
-                      )
-                      .map((item) => (
-                      <article
-                        key={item.id}
-                      >
-                         <strong>
-                           {displayPart(item.title, "topic-title", item.id)}
-                         </strong>
-
-                         <p>
-                           {displayPart(item.body, "topic-body", item.id)}
-                         </p>
-
-                         <small>
-                           {item.author?.username ||
-                             t('COMMUNITY USER', 'USUARIO DE LA COMUNIDAD')}
-                         </small>
-                         {(isTranslated(item.title, "topic-title", item.id) ||
-                           isTranslated(item.body, "topic-body", item.id)) && (
-                           <button type="button" className={styles.translationToggle}
-                             onClick={() => toggleOriginal("topic", item.id)}>
-                             {showOriginal[originalKey("topic", item.id)]
-                               ? t("View translation", "Ver traducción")
-                               : t("Automatically translated · View original", "Traducido automáticamente · Ver original")}
-                           </button>
-                         )}
-
-                        {item.attachments?.map(
-                          (image: CommunityAttachment) => (
-                            <Image
-                              key={image.id}
-                              src={image.url}
-                              alt={item.title}
-                              width={900}
-                              height={600}
-                            />
-                          ),
-                        )}
-                      </article>
-                    ))}
-                  </div>
-                )}
-
-                <div
-                  className={
-                    styles.forumPanelFoot
-                  }
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowComposer(
-                        true,
-                      );
-                      setAuthStep(
-                        "topic",
-                      );
-                    }}
-                  >
-                    {t("PUBLISH PROJECT", "PUBLICAR PROYECTO")}
-                  </button>
-                </div>
+                {topicsError ? <p role="alert" className={styles.v15Muted}>{t("Could not load projects.", "No se pudieron cargar las publicaciones.")} <button className={styles.v15TextButton} onClick={() => setReloadTopics(n => n + 1)}>{t("Retry", "Reintentar")}</button></p> : !topicsLoaded ? <p className={styles.v15Muted} role="status">{t("Loading projects…", "Cargando publicaciones…")}</p> : realTopics.length === 0 ? <p className={styles.emptyForum}>{t("No projects published yet. Be the first to share yours.", "Aún no hay proyectos publicados. Sé el primero en compartir el tuyo.")}</p> : <div className={styles.v15Grid}>
+                  {realTopics.map((topic, index) => <article key={topic.id} className={`${styles.v15Card} ${index === 0 ? styles.v15Featured : ""}`}>
+                    {topic.attachments?.[0] && <button type="button" className={styles.v15Cover} onClick={() => openTopic(topic)} aria-label={displayPart(topic.title, "topic-title", topic.id)}><Image src={topic.attachments[0].url} alt={topic.title} width={1000} height={600} sizes="(max-width: 800px) 90vw, 550px" /></button>}
+                    <div className={styles.v15CardContent}>
+                      <div className={styles.v15Kicker}>{index === 0 ? t("LATEST PROJECT", "ÚLTIMA PUBLICACIÓN") : categoryLabel(topic.category)}</div>
+                      <h4><button type="button" onClick={() => openTopic(topic)}>{displayPart(topic.title, "topic-title", topic.id)}</button></h4>
+                      <p>{excerpt(displayPart(topic.body, "topic-body", topic.id))}</p>
+                      <div className={styles.v15Meta}>{authorLabel(topic.author)} · {dateLabel(topic.createdAt)}</div>
+                      {(isTranslated(topic.title, "topic-title", topic.id) || isTranslated(topic.body, "topic-body", topic.id)) && <button type="button" className={styles.translationToggle} onClick={() => toggleOriginal("topic", topic.id)}>{showOriginal[originalKey("topic", topic.id)] ? t("View translation", "Ver traducción") : t("Automatically translated · View original", "Traducido automáticamente · Ver original")}</button>}
+                      <div className={styles.v15CardFoot}><button type="button" className={styles.v15TextButton} onClick={() => openTopic(topic)}>{t("READ & JOIN", "LEER Y PARTICIPAR")} →</button><button type="button" className={styles.v15TextButton} onClick={() => openTopic(topic)}>{topic._count?.replies ?? ""} {t("Replies", "Respuestas")}</button></div>
+                    </div>
+                  </article>)}
+                </div>}
               </>
             ) : (
               <div
@@ -1356,7 +1154,7 @@ export default function CommunityForum({ language: initialLanguage }: { language
                               ...previous.filter((item) => item.id !== data.topic.id),
                             ]);
                             setTopicsLoaded(true);
-                            setSelectedTopic(data.topic as CommunityTopic);
+                            openTopic(data.topic as CommunityTopic);
                             setShowComposer(false);
                             setAuthStep("topic");
                             setError("");

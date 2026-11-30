@@ -73,6 +73,7 @@ function isCommunityBlobUrl(
 }
 
 const topicSelect = {
+  _count: { select: { replies: true } },
   id: true,
   category: true,
   title: true,
