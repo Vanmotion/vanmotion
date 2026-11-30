@@ -692,3 +692,40 @@
   .wall { min-height: 460px; }
 }
 /* ===== FIN AWARDS LINKS V1 ===== */
+
+
+/* ===== VANMOTION · WEBSITEAWARDS V2 ===== */
+/* 30 tracks: top 15 + 5 + 5 + 5; bottom 6 × 5. */
+@media (min-width: 641px) {
+  .wall {
+    grid-template-columns: repeat(30, minmax(0, 1fr)) !important;
+    column-gap: 2px !important;
+    row-gap: 12px !important;
+  }
+  .certificate:nth-child(1) { grid-column: 1 / span 15 !important; grid-row: 1 !important; }
+  .certificate:nth-child(2) { grid-column: 16 / span 5 !important; grid-row: 1 !important; }
+  .certificate:nth-child(3) { grid-column: 21 / span 5 !important; grid-row: 1 !important; }
+  .certificate:nth-child(4) { grid-column: 26 / span 5 !important; grid-row: 1 !important; }
+  .certificate:nth-child(5) { grid-column: 1 / span 6 !important; grid-row: 2 !important; }
+  .certificate:nth-child(6) { grid-column: 7 / span 6 !important; grid-row: 2 !important; }
+  .certificate:nth-child(7) { grid-column: 13 / span 6 !important; grid-row: 2 !important; }
+  .certificate:nth-child(8) { grid-column: 19 / span 6 !important; grid-row: 2 !important; }
+  .certificate:nth-child(9) { grid-column: 25 / span 6 !important; grid-row: 2 !important; }
+  .certificate { margin-inline: 5px; }
+}
+@media (max-width: 640px) {
+  .wall { grid-template-rows: repeat(5, minmax(180px, auto)) !important; }
+  .certificate:nth-child(1) { grid-column: 1 / span 2 !important; grid-row: 1 !important; }
+  .certificate:nth-child(2) { grid-column: 1 !important; grid-row: 2 !important; }
+  .certificate:nth-child(3) { grid-column: 2 !important; grid-row: 2 !important; }
+  .certificate:nth-child(4) { grid-column: 1 !important; grid-row: 3 !important; }
+  .certificate:nth-child(5) { grid-column: 2 !important; grid-row: 3 !important; }
+  .certificate:nth-child(6) { grid-column: 1 !important; grid-row: 4 !important; }
+  .certificate:nth-child(7) { grid-column: 2 !important; grid-row: 4 !important; }
+  .certificate:nth-child(8) { grid-column: 1 !important; grid-row: 5 !important; }
+  .certificate:nth-child(9) { grid-column: 2 !important; grid-row: 5 !important; }
+}
+.websiteAwardsCertificate .document {
+  min-width: 0;
+}
+/* ===== FIN WEBSITEAWARDS V2 ===== */

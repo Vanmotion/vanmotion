@@ -277,6 +277,10 @@ export async function ReconocimientosContent({
     } => Boolean(award.certificateUrl),
   );
 
+  const websiteAwards = awards.find((award) =>
+    award.url.includes("websiteawards.es/sitios/"),
+  );
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -322,7 +326,7 @@ export async function ReconocimientosContent({
           </div>
 
           <p className={styles.counter}>
-            2026 · {String(certificates.length + 1).padStart(2, "0")}
+            2026 · {String(certificates.length + 1 + (websiteAwards ? 1 : 0)).padStart(2, "0")}
           </p>
         </header>
 
@@ -388,6 +392,34 @@ export async function ReconocimientosContent({
               <span className={styles.officialArrow} aria-hidden="true">↗</span>
             </footer>
           </a>
+
+          {websiteAwards && (
+            <a
+              href={websiteAwards.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${websiteAwards.name[language]} — ${content.official}`}
+              className={`${styles.certificate} ${styles.websiteAwardsCertificate} ${styles.awardLink}`}
+            >
+              <div className={styles.document}>
+                <Image
+                  src={websiteAwards.image}
+                  alt={websiteAwards.alt}
+                  fill
+                  sizes="(max-width: 640px) 50vw, 20vw"
+                  className={styles.certificatePreview}
+                />
+              </div>
+              <footer className={styles.certificateMeta}>
+                <span>{String(certificates.length + 2).padStart(2, "0")}</span>
+                <div>
+                  <strong>{websiteAwards.name[language]}</strong>
+                  <small>{websiteAwards.category[language]}</small>
+                </div>
+                <span className={styles.officialArrow} aria-hidden="true">↗</span>
+              </footer>
+            </a>
+          )}
         </section>
 
         <footer className={styles.footer}>
