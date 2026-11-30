@@ -1993,3 +1993,27 @@
 @media (prefers-reduced-motion: reduce) {
   .forumPanel *, .forumPanel *::before, .forumPanel *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; }
 }
+
+
+/* VANMOTION COMMUNITY V15.2 */
+.panelBackdrop {
+  padding-top: calc(80px + env(safe-area-inset-top, 0px));
+}
+
+@media (min-width: 801px) and (max-width: 1180px) {
+  .panelBackdrop {
+    padding-top: calc(72px + env(safe-area-inset-top, 0px));
+  }
+}
+
+@media (max-width: 800px) {
+  .panelBackdrop {
+    padding-top: calc(64px + env(safe-area-inset-top, 0px));
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .panelBackdrop {
+    padding-top: calc(52px + env(safe-area-inset-top, 0px));
+  }
+}
