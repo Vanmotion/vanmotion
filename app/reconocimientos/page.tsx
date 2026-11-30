@@ -118,7 +118,7 @@ const awards: {
       es: "Reconocimiento internacional como proyecto nominado por su experiencia digital, identidad visual y narrativa alrededor de la cultura del automóvil.",
       en: "International recognition as a nominated project for its digital experience, visual identity and automotive culture storytelling.",
     },
-    url: "https://wdawards.com/web/vanmotion-automotive-culture",
+    url: "https://www.wdawards.com/web/vanmotion-automotive-culture",
     certificateUrl: "/reconocimientos/wd-awards-nominee-certificate.pdf",
     image: "/reconocimientos/wd-awards.png",
     alt: "WD Awards Nominee 2026 VANMOTION",
@@ -154,7 +154,7 @@ const awards: {
       es: "VANMOTION fue nominada oficialmente por CSS Winner al Site of the Day Award el 10 de agosto de 2026. Certificado oficial #CSSW19355.",
       en: "VANMOTION was officially nominated by CSS Winner for the Site of the Day Award on August 10, 2026. Official certificate #CSSW19355.",
     },
-    url: "https://www.csswinner.com/search/vanmotion",
+    url: "https://www.csswinner.com/details/vanmotion-cars-music-clothing/19355",
     certificateUrl: "/reconocimientos/css-winner-site-of-the-day-nominee-2026.pdf",
     image: "/reconocimientos/css-winner.png",
     alt: "CSS Winner Site of the Day Nominee 2026 VANMOTION",
@@ -331,9 +331,13 @@ export async function ReconocimientosContent({
           aria-label={content.label}
         >
           {certificates.map((award, index) => (
-            <article
+            <a
               key={award.name[language]}
-              className={`${styles.certificate} ${
+              href={award.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${award.name[language]} — ${content.official}`}
+              className={`${styles.certificate} ${styles.awardLink} ${
                 index === 0 ? styles.featured : ""
               }`}
             >
@@ -357,13 +361,20 @@ export async function ReconocimientosContent({
                   <strong>{award.name[language]}</strong>
                   <small>{award.category[language]}</small>
                 </div>
+                <span className={styles.officialArrow} aria-hidden="true">↗</span>
 
 
               </footer>
-            </article>
+            </a>
           ))}
 
-          <article className={`${styles.certificate} ${styles.awwwardsCertificate}`}>
+          <a
+            href="https://www.awwwards.com/sites/vanmotion"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Awwwards — Nominee 2026 — ${content.official}`}
+            className={`${styles.certificate} ${styles.awwwardsCertificate} ${styles.awardLink}`}
+          >
             <div className={styles.document}>
               <AwwwardsRibbon />
             </div>
@@ -372,10 +383,11 @@ export async function ReconocimientosContent({
               <span>08</span>
               <div>
                 <strong>Awwwards — Nominee 2026</strong>
-                <small>NOMINACIÓN · 17 SEPTIEMBRE 2026</small>
+                <small>{language === "es" ? "NOMINACIÓN · 17 SEPTIEMBRE 2026" : "NOMINEE · 17 SEPTEMBER 2026"}</small>
               </div>
+              <span className={styles.officialArrow} aria-hidden="true">↗</span>
             </footer>
-          </article>
+          </a>
         </section>
 
         <footer className={styles.footer}>
