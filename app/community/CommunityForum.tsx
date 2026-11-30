@@ -223,6 +223,10 @@ export default function CommunityForum({ language: initialLanguage }: { language
       }
     }
 
+    if (selectedTopic) {
+      const priority = (part: TranslationPart) => part.id === selectedTopic.id ? 0 : part.kind === "reply-body" ? 1 : 2;
+      parts.sort((left, right) => priority(left) - priority(right));
+    }
     const pending = parts.filter((part) => {
       const key = `${language}:${part.kind}:${part.id}`;
       if (requestedTranslations.current.has(key)) return false;
@@ -236,7 +240,7 @@ export default function CommunityForum({ language: initialLanguage }: { language
     let batch: TranslationPart[] = [];
     let length = 0;
     for (const part of pending) {
-      if (batch.length >= 5 || (batch.length && length + part.source.length > 9500)) {
+      if (batch.length >= 2 || (batch.length && length + part.source.length > 6000)) {
         batches.push(batch);
         batch = [];
         length = 0;
@@ -258,7 +262,12 @@ export default function CommunityForum({ language: initialLanguage }: { language
             }),
           });
           if (!response.ok) throw new Error(`Traducción no disponible (${response.status})`);
-          const data: { translations?: TranslationResult[] } = await response.json();
+          const data: { translations?: TranslationResult[]; limited?: boolean; unavailable?: boolean } = await response.json();
+          const received = new Set((data.translations || []).map((item) => `${language}:${item.kind}:${item.id}`));
+          for (const item of group) {
+            const key = `${language}:${item.kind}:${item.id}`;
+            if (!received.has(key)) requestedTranslations.current.delete(key);
+          }
           if (Array.isArray(data.translations)) {
             setTranslatedParts((previous) => {
               const next = { ...previous };
@@ -269,11 +278,11 @@ export default function CommunityForum({ language: initialLanguage }: { language
             });
           }
         } catch {
-          // Si MyMemory falla o se agota la cuota, se mantiene el texto original.
+          // Liberar las solicitudes fallidas para permitir otro intento al navegar.
           for (const item of group) {
             requestedTranslations.current.delete(`${language}:${item.kind}:${item.id}`);
           }
-          break;
+          // Los siguientes lotes pueden contener traducciones ya guardadas.
         }
       }
     }

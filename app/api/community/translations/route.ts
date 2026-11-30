@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { franc } from "franc-min";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 
@@ -49,7 +50,15 @@ function splitForMyMemory(source: string): string[] {
 }
 
 // Limite global y atomico por dia UTC, compartido entre instancias de Vercel.
-const DAILY_TRANSLATION_CHARACTER_LIMIT = 4000;
+// VANMOTION_TRANSLATION_V16: MyMemory, presupuesto conservador y contacto opcional.
+const MYMEMORY_EMAIL = process.env.COMMUNITY_MYMEMORY_EMAIL?.trim() || "";
+const DAILY_TRANSLATION_CHARACTER_LIMIT = MYMEMORY_EMAIL ? 40000 : 4000;
+
+function detectLanguage(text: string): "es" | "en" | null {
+  const clean = text.replace(/https?:\/\/\S+|[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, " ");
+  const language = franc(clean, { only: ["spa", "eng"], minLength: 10 });
+  return language === "spa" ? "es" : language === "eng" ? "en" : null;
+}
 
 function isEntry(input: unknown): input is Entry {
   if (!input || typeof input !== "object" || Array.isArray(input)) return false;
@@ -125,7 +134,7 @@ export async function POST(request: NextRequest) {
     const pending: Part[] = [];
     for (const part of parts) {
       const row = cachedByKey.get(`${part.kind}:${part.id}`);
-      if (row?.sourceHash === part.hash) {
+      if (row?.sourceHash === part.hash && !/MYMEMORY WARNING|INVALID SOURCE LANGUAGE/i.test(row.translatedText)) {
         results.push({ kind: part.kind, id: part.id, text: row.translatedText,
           sourceLanguage: row.detectedLanguage });
       } else {
@@ -134,87 +143,90 @@ export async function POST(request: NextRequest) {
     }
     if (!pending.length) return NextResponse.json({ translations: results });
 
-    // Reservamos cuota ANTES de llamar a MyMemory. Si la tabla o la BD fallan,
-    // la peticion se detiene: no se gasta cuota sin control.
-    const requestedCharacters = pending.reduce((sum, part) => sum + part.source.length, 0);
-    if (requestedCharacters > DAILY_TRANSLATION_CHARACTER_LIMIT) {
-      return NextResponse.json({ error: "Daily translation limit reached" }, { status: 429 });
-    }
+    // Reserva atomica por texto: una entrada grande no bloquea la cache ni las demas.
     const day = new Date().toISOString().slice(0, 10);
-    const reserved = await prisma.$executeRaw`
-      INSERT INTO "CommunityTranslationBudget" ("day", "usedCharacters", "updatedAt")
-      VALUES (${day}, ${requestedCharacters}, NOW())
-      ON CONFLICT ("day") DO UPDATE SET
-        "usedCharacters" = "CommunityTranslationBudget"."usedCharacters" + EXCLUDED."usedCharacters",
-        "updatedAt" = NOW()
-      WHERE "CommunityTranslationBudget"."usedCharacters" + EXCLUDED."usedCharacters" <= ${DAILY_TRANSLATION_CHARACTER_LIMIT}
-    `;
-    if (reserved !== 1) {
-      return NextResponse.json({ error: "Daily translation limit reached" }, { status: 429 });
-    }
-
-    // MyMemory: solo mensajes públicos; no se envían nombres, correos ni sesiones.
-    // Prototipo sin clave. Si falla, se muestra el texto original.
-    const entries: { text: string; detected_source_language: null }[] = [];
+    let limited = false;
+    let unavailable = false;
     for (const part of pending) {
-      const translatedChunks: string[] = [];
-      for (const chunk of splitForMyMemory(part.source)) {
-        if (!chunk.trim()) {
-          translatedChunks.push(chunk);
+      const topic = topicsById.get(part.id);
+      // Los titulos cortos se interpretan con el contexto del articulo.
+      const detected = detectLanguage(part.kind === "topic-title" && topic
+        ? topic.title + "\n" + topic.body : part.source);
+      const sourceLanguage = detected ?? (target === "en" ? "es" : "en");
+      let text = part.source;
+      if (sourceLanguage !== target) {
+        const requestedCharacters = part.source.length;
+        if (requestedCharacters > DAILY_TRANSLATION_CHARACTER_LIMIT) {
+          limited = true;
           continue;
         }
-        const leading = chunk.match(/^\s*/u)?.[0] ?? "";
-        const trailing = chunk.match(/\s*$/u)?.[0] ?? "";
-        const query = new URL("https://api.mymemory.translated.net/get");
-        query.searchParams.set("q", chunk.trim());
-        query.searchParams.set("langpair", `autodetect|${target}`);
-        const response = await fetch(query.toString(), {
-          signal: AbortSignal.timeout(12000),
-          cache: "no-store",
-        });
-        if (!response.ok) {
-          console.error("COMMUNITY_TRANSLATION_PROVIDER_ERROR", response.status);
-          return NextResponse.json({ error: "Translation unavailable" }, { status: 503 });
+        const reserved = await prisma.$executeRaw`
+          INSERT INTO "CommunityTranslationBudget" ("day", "usedCharacters", "updatedAt")
+          VALUES (${day}, ${requestedCharacters}, NOW())
+          ON CONFLICT ("day") DO UPDATE SET
+            "usedCharacters" = "CommunityTranslationBudget"."usedCharacters" + EXCLUDED."usedCharacters",
+            "updatedAt" = NOW()
+          WHERE "CommunityTranslationBudget"."usedCharacters" + EXCLUDED."usedCharacters" <= ${DAILY_TRANSLATION_CHARACTER_LIMIT}
+        `;
+        if (reserved !== 1) {
+          limited = true;
+          continue;
         }
-        const data: unknown = await response.json();
-        const parsed = data as {
-          responseStatus?: unknown;
-          responseData?: { translatedText?: unknown };
-        } | null;
-        const translated = parsed?.responseData?.translatedText;
-        if (Number(parsed?.responseStatus) !== 200 ||
-            typeof translated !== "string" ||
-            /^MYMEMORY WARNING/i.test(translated)) {
-          return NextResponse.json({ error: "Translation unavailable" }, { status: 503 });
+        try {
+          const chunks: string[] = [];
+          for (const chunk of splitForMyMemory(part.source)) {
+            if (!chunk.trim()) { chunks.push(chunk); continue; }
+            const leading = chunk.match(/^\s*/u)?.[0] ?? "";
+            const trailing = chunk.match(/\s*$/u)?.[0] ?? "";
+            const query = new URL("https://api.mymemory.translated.net/get");
+            query.searchParams.set("q", chunk.trim());
+            query.searchParams.set("langpair", `${sourceLanguage}|${target}`);
+            if (MYMEMORY_EMAIL) query.searchParams.set("de", MYMEMORY_EMAIL);
+            const response = await fetch(query, {
+              signal: AbortSignal.timeout(12000), cache: "no-store",
+            });
+            if (!response.ok) throw new Error("Provider HTTP " + response.status);
+            const parsed = await response.json() as {
+              responseStatus?: unknown;
+              responseData?: { translatedText?: unknown };
+            };
+            const translated = parsed?.responseData?.translatedText;
+            if (Number(parsed?.responseStatus) !== 200 || typeof translated !== "string" ||
+                !translated.trim() || /MYMEMORY WARNING|INVALID SOURCE LANGUAGE/i.test(translated)) {
+              throw new Error("Invalid provider response");
+            }
+            chunks.push(leading + translated + trailing);
+          }
+          text = chunks.join("");
+        } catch {
+          // No cachear una respuesta fallida. No consumir mas cuota en este lote.
+          unavailable = true;
+          console.error("COMMUNITY_TRANSLATION_PROVIDER_ERROR");
+          break;
         }
-        translatedChunks.push(leading + translated + trailing);
       }
-      entries.push({ text: translatedChunks.join(""), detected_source_language: null });
-    }
-    const updates: Promise<unknown>[] = [];
-    for (let i = 0; i < pending.length; i++) {
-      const part = pending[i];
-      const translated = entries[i] as { text?: unknown; detected_source_language?: unknown };
-      if (typeof translated?.text !== "string") {
-        return NextResponse.json({ error: "Invalid translation response" }, { status: 502 });
+      results.push({ kind: part.kind, id: part.id, text, sourceLanguage });
+      // Los textos ya traducidos se guardan inmediatamente, no al final del lote.
+      // No fijar en cache una identificacion dudosa de idioma.
+      if (detected || text !== part.source) {
+        try {
+          await prisma.communityTranslation.upsert({
+            where: { resourceType_resourceId_targetLanguage: {
+              resourceType: part.kind, resourceId: part.id, targetLanguage: target,
+            } },
+            create: { resourceType: part.kind, resourceId: part.id, targetLanguage: target,
+              sourceHash: part.hash, translatedText: text, detectedLanguage: sourceLanguage },
+            update: { sourceHash: part.hash, translatedText: text, detectedLanguage: sourceLanguage },
+          });
+        } catch { console.error("COMMUNITY_TRANSLATION_CACHE_ERROR"); }
       }
-      const detected = typeof translated.detected_source_language === "string"
-        ? translated.detected_source_language : null;
-      // Si el texto ya está en el idioma del lector, no se altera.
-      const text = detected?.toLowerCase() === target ? part.source : translated.text;
-      results.push({ kind: part.kind, id: part.id, text, sourceLanguage: detected });
-      updates.push(prisma.communityTranslation.upsert({
-        where: { resourceType_resourceId_targetLanguage: {
-          resourceType: part.kind, resourceId: part.id, targetLanguage: target,
-        } },
-        create: { resourceType: part.kind, resourceId: part.id, targetLanguage: target,
-          sourceHash: part.hash, translatedText: text, detectedLanguage: detected },
-        update: { sourceHash: part.hash, translatedText: text, detectedLanguage: detected },
-      }));
     }
-    // Si la cache falla, la traducción se puede seguir mostrando en esta sesión.
-    await Promise.allSettled(updates);
-    return NextResponse.json({ translations: results }, {
+    // Incluso con cuota agotada, devolver las traducciones disponibles.
+    if (!results.length && (limited || unavailable)) {
+      return NextResponse.json({ error: limited ? "Daily translation limit reached" : "Translation unavailable" },
+        { status: limited ? 429 : 503 });
+    }
+    return NextResponse.json({ translations: results, limited, unavailable }, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
