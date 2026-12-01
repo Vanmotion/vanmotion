@@ -689,3 +689,39 @@
     padding-left: 4px;
   }
 }
+
+/* VANMOTION_IMMERSIVE_MODE_V3 — mismo contenedor, sin botón flotante. */
+.switcher.switcher button[data-vm-immersive-toggle] {
+  display: inline-flex !important;
+  flex: 0 0 30px;
+  width: 30px !important;
+  min-width: 30px !important;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid rgba(242,239,232,.19) !important;
+  color: #f5f2ed !important;
+  padding: 0 0 0 5px !important;
+  margin-left: 1px;
+  border-radius: 0 !important;
+  transition: color 160ms ease;
+}
+.switcher.switcher button[data-vm-immersive-toggle]:hover,
+.switcher.switcher button[data-vm-immersive-toggle][aria-pressed="true"] {
+  color: #c9a86a !important;
+}
+.switcher.switcher button[data-vm-immersive-toggle]:focus-visible {
+  outline: 1px solid #c9a86a;
+  outline-offset: -2px;
+}
+@media (max-width: 720px) {
+  .switcher.switcher button[data-vm-immersive-toggle] {
+    flex-basis: 27px;
+    width: 27px !important;
+    min-width: 27px !important;
+    padding-left: 4px !important;
+  }
+  .switcher.awardsHome.communityFlags button[data-vm-immersive-toggle] { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .switcher.switcher button[data-vm-immersive-toggle] { transition: none; }
+}

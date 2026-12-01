@@ -10,6 +10,7 @@ import { changeLanguage } from "@/actions/languageActions";
 import type { Language } from "@/app/language";
 import { useLanguage } from "./LanguageProvider";
 
+import ImmersiveMode from "@/app/components/layout/ImmersiveMode";
 import styles from "./LanguageSwitcher.module.css";
 
 // VANMOTION_COMMUNITY_CLOCK_V08
@@ -108,8 +109,8 @@ export default function LanguageSwitcher() {
 
   const selectorLabel =
     selectedLanguage === "es"
-      ? "Seleccionar idioma"
-      : "Select language";
+      ? "Idioma y pantalla completa"
+      : "Language and full screen";
 
   function selectLanguage(
     language: Language,
@@ -276,6 +277,7 @@ export default function LanguageSwitcher() {
         <span aria-hidden="true">🇬🇧</span>
       </button>
 
+      <ImmersiveMode language={selectedLanguage} />
       {isCommunityPage && <CommunityMadridClock />}
     </div>
   );
