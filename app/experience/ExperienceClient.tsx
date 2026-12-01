@@ -672,7 +672,7 @@ export default function ExperienceClient({
             <div className={styles.heroMeta}>
               <span>MADRID</span>
               <span>{language === "es" ? "INDEPENDIENTE" : "INDEPENDENT"}</span>
-              <span>2026</span>
+              
             </div>
 
             <div className={styles.heroScroll}>
@@ -873,10 +873,41 @@ export default function ExperienceClient({
               Legal ↗
             </Link>
           </nav>
+
+          <nav className={styles.endingSecondaryNav}
+            aria-label={language === "es"
+              ? "Enlaces adicionales"
+              : "Additional links"}>
+
+            <Link href={language === "es"
+              ? "/noticias" : "/en-us/noticias"}>
+              {language === "es" ? "Noticias" : "News"}
+            </Link>
+
+            <Link href={language === "es"
+              ? "/community" : "/en-us/community"}>
+              {language === "es" ? "Comunidad" : "Community"}
+            </Link>
+
+            <Link href="/condiciones-compra">
+              {language === "es"
+                ? "Condiciones de compra" : "Purchase conditions"}
+            </Link>
+
+            <Link href="/desistimiento">
+              {language === "es" ? "Desistimiento" : "Withdrawal"}
+            </Link>
+
+            <Link href="/privacidad">
+              {language === "es" ? "Privacidad" : "Privacy"}
+            </Link>
+
+            <Link href="/cookies">Cookies</Link>
+          </nav>
         </div>
 
         <div className={styles.endingBottom}>
-          <span>EST. 2026 · MADRID</span>
+          
           <span>© VANMOTION</span>
         </div>
       </section>

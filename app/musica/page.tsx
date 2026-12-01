@@ -643,12 +643,12 @@ export default async function MusicPage({
               : "VANMOTION links"
           }
         >
-          <Link href="/noticias">{language === "es" ? "Noticias" : "News"}</Link>
-          <Link href={language === "es" ? "/community" : "/en-us/community"}>{language === "es" ? "Comunidad" : "Community"}</Link>
+          
+          
           <Link href="/aviso-legal">Legal</Link>
         </nav>
 
-        <span className={styles.copyright}>© 2026</span>
+        
       </footer>
     </div>
   );

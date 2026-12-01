@@ -707,15 +707,15 @@ export default async function CollectionPage() {
         </div>
 
         <nav className={styles.footerNav} aria-label={language === "es" ? "Enlaces de VANMOTION" : "VANMOTION links"}>
-          <Link href="/noticias">{language === "es" ? "Noticias" : "News"}</Link>
-          <Link href={language === "es" ? "/community" : "/en-us/community"}>{language === "es" ? "Comunidad" : "Community"}</Link>
-          <Link href="/condiciones-compra">{content.footer.purchaseConditions}</Link>
-          <Link href="/desistimiento">{content.footer.withdrawal}</Link>
-          <Link href="/privacidad">{content.footer.privacy}</Link>
+          
+          
+          
+          
+          
           <Link href="/aviso-legal">{content.footer.legal}</Link>
         </nav>
 
-        <span className={styles.copyright}>© 2026</span>
+        
       </footer>
     </div>
   );

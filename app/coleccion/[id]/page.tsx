@@ -1033,7 +1033,7 @@ export default async function PublicVehiclePage({
           <Link href="/aviso-legal">Legal</Link>
         </nav>
 
-        <span className={styles.copyright}>© 2026</span>
+        
       </footer>
     </div>
   );

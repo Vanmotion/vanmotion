@@ -589,8 +589,9 @@ export default async function ProductPage({
       <footer className={styles.footer}>
         <strong>VANMOTION</strong>
         
-        <span>© 2026</span>
-      </footer>
+        
+      <Link href="/aviso-legal">Legal</Link>
+</footer>
     </main>
   );
 }

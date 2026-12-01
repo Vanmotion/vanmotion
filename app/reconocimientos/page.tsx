@@ -432,7 +432,7 @@ export async function ReconocimientosContent({
           >
             VANMOTION
           </Link>
-          <span>MADRID · 2026</span>
+          
         </footer>
       </main>
     </>

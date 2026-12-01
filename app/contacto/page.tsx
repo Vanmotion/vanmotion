@@ -513,7 +513,7 @@ export default async function ContactoPage({
           <Link href="/aviso-legal">Legal</Link>
         </nav>
 
-        <span className={styles.copyright}>© 2026</span>
+        
       </footer>
     </div>
   );

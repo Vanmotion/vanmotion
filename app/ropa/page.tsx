@@ -556,12 +556,12 @@ export default async function RopaPage() {
         </div>
 
         <nav aria-label={language === "es" ? "Enlaces de VANMOTION" : "VANMOTION links"}>
-          <Link href="/noticias">{language === "es" ? "Noticias" : "News"}</Link>
-          <Link href={language === "es" ? "/community" : "/en-us/community"}>{language === "es" ? "Comunidad" : "Community"}</Link>
+          
+          
           <Link href="/aviso-legal">Legal</Link>
         </nav>
 
-        <span>© 2026</span>
+        
       </footer>
     </main>
   );

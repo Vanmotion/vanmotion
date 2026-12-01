@@ -443,6 +443,23 @@ export default async function LegalNoticePage() {
             </section>
           </div>
 
+          
+          <nav className={styles.compactDocumentLinks}
+            aria-label={language === "es"
+              ? "Documentos legales" : "Legal documents"}>
+            <Link href="/condiciones-compra">
+              {language === "es"
+                ? "Condiciones de compra" : "Purchase conditions"}
+            </Link>
+            <Link href="/desistimiento">
+              {language === "es" ? "Desistimiento" : "Withdrawal"}
+            </Link>
+            <Link href="/privacidad">
+              {language === "es" ? "Privacidad" : "Privacy"}
+            </Link>
+            <Link href="/cookies">Cookies</Link>
+          </nav>
+
           <div className={styles.compactActions}>
             <Link href="/contacto">
               {compact.contact}

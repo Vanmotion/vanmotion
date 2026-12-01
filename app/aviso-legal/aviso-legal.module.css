@@ -1198,3 +1198,20 @@
     font-size: 11px;
   }
 }
+
+
+/* VANMOTION MINIMAL FOOTER V4 */
+
+.compactDocumentLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 16px 20px;
+  font-size: 12px;
+}
+
+.compactDocumentLinks a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
