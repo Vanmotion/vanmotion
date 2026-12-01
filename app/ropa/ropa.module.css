@@ -2898,3 +2898,12 @@
     object-position: 57% 0%;
   }
 }
+
+/* VANMOTION MOBILE HEAD FIX V4 */
+
+@media (max-width: 720px) {
+  .hero .heroImage {
+    object-position: 56% 12% !important;
+  }
+}
+
