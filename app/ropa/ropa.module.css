@@ -2861,3 +2861,31 @@
   }
 }
 /* FIN VANMOTION_CINEMATIC_HEADER_V2 */
+
+
+/* VANMOTION STREETWEAR FRAMING V1 */
+
+.hero .heroImage {
+  object-position: 50% 0%;
+  transform-origin: center top;
+}
+
+@media (max-width: 720px) {
+  .hero .heroImage {
+    object-position: 44% 0%;
+  }
+}
+
+
+/* VANMOTION STREETWEAR ORIGINAL FRAMING V2 */
+
+.hero .heroImage {
+  object-position: 50% 0%;
+  transform-origin: center top;
+}
+
+@media (max-width: 720px) {
+  .hero .heroImage {
+    object-position: 44% 0%;
+  }
+}

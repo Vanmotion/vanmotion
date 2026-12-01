@@ -1658,3 +1658,42 @@
     padding: 5px 0;
   }
 }
+
+
+/* VANMOTION STREETWEAR FRAMING V1 */
+
+.heroStreetImage {
+  object-position: 50% 0% !important;
+}
+
+.heroStreet .heroCardMedia {
+  background-position: center top;
+  transform-origin: center top;
+}
+
+.chapter[data-chapter="03"] .chapterImageAsset {
+  object-position: 50% 0% !important;
+}
+
+.chapter[data-chapter="03"] .chapterImage {
+  transform-origin: center top;
+}
+
+
+/* VANMOTION STREETWEAR ORIGINAL FRAMING V2 */
+
+.heroStreetImage {
+  object-position: 50% 0% !important;
+}
+
+.heroStreet .heroCardMedia {
+  transform-origin: center top;
+}
+
+.chapter[data-chapter="03"] .chapterImageAsset {
+  object-position: 50% 0% !important;
+}
+
+.chapter[data-chapter="03"] .chapterImage {
+  transform-origin: center top;
+}
