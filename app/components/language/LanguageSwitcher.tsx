@@ -1,12 +1,22 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import {
   usePathname,
   useRouter,
 } from "next/navigation";
 
-import { changeLanguage } from "@/actions/languageActions";
+import {
+  captureLanguageScroll,
+  restoreLanguageScroll,
+  type LanguageScrollSnapshot,
+} from "./languageScroll";
 import type { Language } from "@/app/language";
 import { useLanguage } from "./LanguageProvider";
 
@@ -103,6 +113,35 @@ export default function LanguageSwitcher() {
     isCommunityPage ||
     pathname.startsWith("/experience");
 
+  const scrollMemory = useRef<{
+    target: string;
+    language: Language;
+    snapshot: LanguageScrollSnapshot;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    const saved = scrollMemory.current;
+
+    if (
+      !saved ||
+      isPending ||
+      pathname !== saved.target ||
+      selectedLanguage !== saved.language
+    ) {
+      return;
+    }
+
+    scrollMemory.current = null;
+
+    restoreLanguageScroll(saved.snapshot);
+
+    const frame = window.requestAnimationFrame(() => {
+      restoreLanguageScroll(saved.snapshot);
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname, isPending, selectedLanguage]);
+
   if (hidden) {
     return null;
   }
@@ -112,119 +151,76 @@ export default function LanguageSwitcher() {
       ? "Idioma y pantalla completa"
       : "Language and full screen";
 
-  function selectLanguage(
-    language: Language,
-  ): void {
-    if (
-      language === selectedLanguage ||
-      isPending
-    ) {
-      return;
+  function selectLanguage(language: Language): void {
+    if (language === selectedLanguage || isPending) return;
+
+    let target = pathname;
+
+    if (isPilotHome) {
+      target = language === "es" ? "/" : "/en-us";
+    } else if (isAwardsPage) {
+      target = language === "es"
+        ? "/reconocimientos" : "/en-us/reconocimientos";
+    } else if (isMusicPage) {
+      target = language === "es"
+        ? "/musica" : "/en-us/musica";
+    } else if (isCommunityPage) {
+      target = language === "es"
+        ? "/community" : "/en-us/community";
+    } else if (isNewsPage) {
+      target = language === "es"
+        ? "/noticias" : "/en-us/noticias";
+    } else if (isCollectionPage) {
+      const spanishPath = pathname.startsWith("/en-us/")
+        ? pathname.slice(6)
+        : pathname;
+
+      target = language === "es"
+        ? spanishPath
+        : "/en-us" + spanishPath;
     }
 
-    if (isCommunityPage) {
-      // V6: sin router.push ni recarga. Conserva exactamente el panel abierto.
-      setLanguage(language);
-      window.history.replaceState(
-        null,
-        "",
-        language === "es" ? "/community" : "/en-us/community",
-      );
-      // Persistencia aislada, sin una Server Action que vuelva a renderizar la página.
-      void fetch("/api/community/language", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language }),
-        credentials: "same-origin",
-      }).catch((error: unknown) => {
-        console.error("VANMOTION_COMMUNITY_LANGUAGE_SAVE_ERROR", error);
-      });
-      return;
-    }
+    scrollMemory.current = {
+      target,
+      language,
+      snapshot: captureLanguageScroll(),
+    };
 
-    if (isNewsPage) {
-      // Cambio local, equivalente al de Community: no navegar, no saltar al inicio.
-      setLanguage(language);
-      window.history.replaceState(
-        null, "", language === "es" ? "/noticias" : "/en-us/noticias",
-      );
-      void fetch("/api/news/language", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language }),
-        credentials: "same-origin",
-      }).catch((error: unknown) => {
-        console.error("VANMOTION_NEWS_LANGUAGE_SAVE_ERROR", error);
-      });
-      return;
-    }
+    const href = target +
+      window.location.search +
+      window.location.hash;
 
     startTransition(async () => {
-      await changeLanguage(language);
-      setLanguage(language);
+      try {
+        const response = await fetch("/api/language", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ language }),
+          credentials: "same-origin",
+          cache: "no-store",
+        });
 
-      if (isPilotHome) {
-        const scroller = document.querySelector<HTMLElement>(
-          "[data-vanmotion-home-scroll]",
-        );
-
-        if (scroller) {
-          try {
-            window.sessionStorage.setItem(
-              "vanmotion:home-language-scroll",
-              JSON.stringify({
-                target: language === "es" ? "/" : "/en-us",
-                top: scroller.scrollTop,
-                savedAt: Date.now(),
-              }),
-            );
-          } catch {
-            // El cambio de idioma funciona aunque no haya almacenamiento.
-          }
+        if (!response.ok) {
+          throw new Error("Language save failed");
         }
 
-        router.push(
-          language === "es" ? "/" : "/en-us",
-          { scroll: false },
-        );
-        return;
-      }
+        startTransition(() => {
+          setLanguage(language);
 
-      if (isAwardsPage) {
-        router.push(
-          language === "es"
-            ? "/reconocimientos"
-            : "/en-us/reconocimientos",
-          { scroll: false },
+          if (isCommunityPage || isNewsPage) {
+            window.history.replaceState(null, "", href);
+          } else if (target !== pathname) {
+            router.push(href, { scroll: false });
+          } else {
+            router.refresh();
+          }
+        });
+      } catch (error) {
+        scrollMemory.current = null;
+        console.error(
+          "VANMOTION_LANGUAGE_CHANGE_ERROR", error
         );
-        return;
       }
-
-      if (isMusicPage) {
-        router.push(
-          language === "es"
-            ? "/musica"
-            : "/en-us/musica",
-          { scroll: false },
-        );
-        return;
-      }
-
-      if (isCollectionPage) {
-        const spanishPath = pathname.replace(
-          /^\/en-us(?=\/)/,
-          "",
-        );
-        router.push(
-          language === "es"
-            ? spanishPath
-            : `/en-us${spanishPath}`,
-          { scroll: false },
-        );
-        return;
-      }
-
-      router.refresh();
     });
   }
 
