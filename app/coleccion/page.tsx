@@ -489,9 +489,7 @@ export default async function CollectionPage() {
           />
           <div className={styles.heroShade} aria-hidden="true" />
 
-            <div className={styles.heroTopline}>
-              <span>{content.hero.location}</span>
-            </div>
+            
 
             <h1 id="collection-hero-title" className={styles.srOnly}>
               {content.metadataTitle}
@@ -705,7 +703,7 @@ export default async function CollectionPage() {
       <footer className={styles.footer}>
         <div className={styles.footerBrand}>
           <strong>Vanmotion</strong>
-          <span>{content.footer.city}</span>
+          
         </div>
 
         <nav className={styles.footerNav} aria-label={language === "es" ? "Enlaces de VANMOTION" : "VANMOTION links"}>

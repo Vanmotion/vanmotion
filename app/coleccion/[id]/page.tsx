@@ -807,7 +807,7 @@ export default async function PublicVehiclePage({
       <main>
         <section className={styles.hero}>
           <div className={styles.heroTopline}>
-            <span>{language === "es" ? "Madrid · España" : "Madrid · Spain"}</span>
+            
             <span
               style={
                 saleStatus
@@ -1026,7 +1026,7 @@ export default async function PublicVehiclePage({
       <footer className={styles.footer}>
         <div className={styles.footerBrand}>
           <strong>Vanmotion</strong>
-          <span>{content.footer.city}</span>
+          
         </div>
 
         <nav className={styles.footerNav}>

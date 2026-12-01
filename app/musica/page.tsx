@@ -397,9 +397,7 @@ export default async function MusicPage({
             <div className={styles.heroShade} />
           </div>
 
-          <div className={styles.heroTopline}>
-            <span>{content.hero.location}</span>
-          </div>
+          
 
           <h1 id="music-hero-title" className={styles.srOnly}>
             {content.metadataTitle}
@@ -645,7 +643,7 @@ export default async function MusicPage({
       <footer className={styles.footer}>
         <div className={styles.footerBrand}>
           <strong>Vanmotion</strong>
-          <span>{content.footer.city}</span>
+          
         </div>
 
         <nav

@@ -173,9 +173,9 @@ export default function MusicPlayer({
         </div>
 
         <div className={styles.trackInformation}>
-          <p>{content.nowPlaying}</p>
+          
           <h2>{currentTrackTitle}</h2>
-          <span>{currentTrack.subtitle}</span>
+          <span>VANMOTION</span>
         </div>
       </div>
 
@@ -285,20 +285,14 @@ export default function MusicPlayer({
               }}
               className={active ? styles.activeTrack : ""}
             >
-              <span className={styles.trackNumber}>
-                {String(index + 1).padStart(2, "0")}
-              </span>
+              
 
               <span className={styles.trackName}>
                 <strong>{trackTitle}</strong>
-                <small>{track.subtitle}</small>
+                
               </span>
 
-              <span className={styles.trackFormat}>
-                {active && isPlaying
-                  ? content.playing
-                  : track.format}
-              </span>
+              
             </button>
           );
         })}

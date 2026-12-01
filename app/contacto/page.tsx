@@ -309,7 +309,7 @@ export default async function ContactoPage({
       <main>
         <section className={styles.hero} aria-labelledby="contact-hero-title">
           <div className={styles.heroTopline}>
-            <span>{content.hero.location}</span>
+            
             <span>{content.hero.label}</span>
           </div>
 
@@ -506,7 +506,7 @@ export default async function ContactoPage({
       <footer className={styles.footer}>
         <div className={styles.footerBrand}>
           <strong>Vanmotion</strong>
-          <span>{content.footer.city}</span>
+          
         </div>
 
         <nav className={styles.footerNav} aria-label={language === "es" ? "Enlaces legales" : "Legal links"}>

@@ -366,9 +366,7 @@ export default async function RopaPage() {
         />
         <div className={styles.heroShade} aria-hidden="true" />
 
-        <div className={styles.heroTopline}>
-          <span>{content.hero.location}</span>
-        </div>
+        
 
         <h1 id="clothing-title" className={styles.srOnly}>
           {content.metadata.title}
@@ -554,7 +552,7 @@ export default async function RopaPage() {
       <footer className={styles.footer}>
         <div>
           <strong>Vanmotion</strong>
-          <span>{content.footer.identity}</span>
+          
         </div>
 
         <nav aria-label={language === "es" ? "Enlaces de VANMOTION" : "VANMOTION links"}>

@@ -3004,3 +3004,20 @@
   }
 }
 /* FIN VANMOTION_CINEMATIC_HEADER_V2 */
+
+
+/* VANMOTION MINIMAL MUSIC V1 */
+
+.trackInformation h2 {
+  margin-top: 0;
+}
+
+.trackList button {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  text-align: left;
+}
+
+.trackName {
+  min-width: 0;
+}
