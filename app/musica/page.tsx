@@ -477,22 +477,16 @@ export default async function MusicPage({
 
             <div className={styles.recommendGrid}>
               {recommendations.map(
-                (recommendation, index) => (
+                (recommendation) => (
                   <article
                     key={recommendation.id}
                     className={styles.recommendCard}
                     aria-label={`${recommendation.title} · ${recommendation.artist}`}
                   >
-                    <span className={styles.recommendNumber}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                    
 
                     <div className={styles.recommendCardBody}>
-                      <span className={styles.recommendBadge}>
-                        {language === "es"
-                          ? "VANMOTION RECOMIENDA"
-                          : "VANMOTION RECOMMENDS"}
-                      </span>
+                      
 
                       <h3>{recommendation.title}</h3>
 
@@ -612,12 +606,7 @@ export default async function MusicPage({
                       )}
                     </div>
 
-                    <span className={styles.recommendAction}>
-                      {language === "es"
-                        ? "Vídeo seleccionado por VANMOTION"
-                        : "Video selected by VANMOTION"}
-                      <span aria-hidden="true">●</span>
-                    </span>
+                    
                   </article>
                 ),
               )}

@@ -3021,3 +3021,22 @@
 .trackName {
   min-width: 0;
 }
+
+
+/* VANMOTION MINIMAL MUSIC V3 */
+
+.recommendNumber,
+.recommendBadge,
+.recommendAction {
+  display: none !important;
+}
+
+.recommendCard {
+  justify-content: flex-start;
+  min-height: 0;
+}
+
+.recommendCardBody {
+  margin-top: 0;
+  padding: 0;
+}
