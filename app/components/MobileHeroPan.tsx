@@ -8,12 +8,18 @@ import { usePathname } from "next/navigation";
  * Conserva el encuadre al navegar entre /seccion y /en-us/seccion.
  * Solo restaura una posición si se trata de LA MISMA fotografía.
  */
-export default function MobileHeroPan() {
+export default function MobileHeroPan({
+  target,
+}: {
+  target?: "streetwear-chapter";
+}) {
   const pathname = usePathname();
 
   useLayoutEffect(() => {
     const hero = document.querySelector<HTMLElement>(
-      "[data-vanmotion-mobile-hero-pan]",
+      target
+        ? '[data-vanmotion-mobile-hero-pan="streetwear-chapter"]'
+        : "[data-vanmotion-mobile-hero-pan]",
     );
     const image = hero?.querySelector<HTMLImageElement>(
       "[data-vanmotion-mobile-hero-pan-image]",
@@ -22,9 +28,24 @@ export default function MobileHeroPan() {
 
     const mobile = window.matchMedia("(max-width: 720px)");
     const section = pathname.replace(/^\/en-us(?=\/|$)/, "");
-    const storageKey = section === "/ropa"
-      ? `vanmotion:mobile-hero-pan:v3:${section}`
-      : `vanmotion:mobile-hero-pan:v2:${section}`;
+    const streetwear =
+      section === "/ropa" || target === "streetwear-chapter";
+
+    const storageKey = target
+      ? "vanmotion:mobile-hero-pan:v4:home-streetwear"
+      : streetwear
+        ? `vanmotion:mobile-hero-pan:v4:${section}`
+        : `vanmotion:mobile-hero-pan:v2:${section}`;
+
+    const applyPosition = (x: number, y: string) => {
+      if (streetwear) {
+        image.style.setProperty(
+          "--vm-streetwear-pan-x", `${x}%`
+        );
+      } else {
+        image.style.objectPosition = `${x}% ${y}`;
+      }
+    };
     const rawSource = image.getAttribute("src") || "";
     const imageSource = (() => {
       try {
@@ -60,7 +81,7 @@ export default function MobileHeroPan() {
             typeof saved.y === "string" &&
             /^(?:center|top|bottom|\d+(?:\.\d+)?%)$/.test(saved.y)
           ) {
-            image.style.objectPosition = `${saved.x}% ${saved.y}`;
+            applyPosition(saved.x, saved.y);
             // Mantiene la sincronización ya conseguida con el monitor musical.
             window.dispatchEvent(new Event("vanmotion:hero-image-pan"));
           }
@@ -113,15 +134,21 @@ export default function MobileHeroPan() {
       const height = image.naturalHeight;
       if (!width || !height) return;
       const bounds = hero.getBoundingClientRect();
-      const scale = Math.max(bounds.width / width, bounds.height / height);
-      const hiddenWidth = width * scale - bounds.width;
+      const boxWidth = streetwear ? image.clientWidth : bounds.width;
+      const boxHeight = streetwear ? image.clientHeight : bounds.height;
+      if (!boxWidth || !boxHeight) return;
+      const scale = Math.max(boxWidth / width, boxHeight / height);
+      const visualScale = streetwear
+        ? image.getBoundingClientRect().width / boxWidth
+        : 1;
+      const hiddenWidth = (width * scale - boxWidth) * visualScale;
       if (hiddenWidth <= 1) return;
 
       // Un dedo que viaja 100 px desplaza la fotografía 100 px reales.
       const x = Math.max(0, Math.min(100,
         originalPositionX - (dx / hiddenWidth) * 100,
       ));
-      image.style.objectPosition = `${x}% ${verticalPosition}`;
+      applyPosition(x, verticalPosition);
       lastPositionX = x;
       moved = true;
       // La proyección del vídeo de Música se mueve simultáneamente.
@@ -153,12 +180,15 @@ export default function MobileHeroPan() {
     hero.addEventListener("touchcancel", end, { passive: true });
 
     return () => {
+      if (streetwear) {
+        image.style.removeProperty("--vm-streetwear-pan-x");
+      }
       hero.removeEventListener("touchstart", start);
       hero.removeEventListener("touchmove", move);
       hero.removeEventListener("touchend", end);
       hero.removeEventListener("touchcancel", end);
     };
-  }, [pathname]);
+  }, [pathname, target]);
 
   return null;
 }

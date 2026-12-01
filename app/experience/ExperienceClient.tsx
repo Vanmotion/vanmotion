@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import styles from "./experience.module.css";
+import MobileHeroPan from "@/app/components/MobileHeroPan";
 import {
   getMadridSeason,
   getSeasonOverride,
@@ -447,7 +448,9 @@ export default function ExperienceClient({
          */
         image?.style.setProperty(
           "inset",
-          isMobile ? "-8px 0" : "-56px 0",
+          isMobile && scene.dataset.chapter === "03"
+            ? "-4px 0 -12px"
+            : isMobile ? "-8px 0" : "-56px 0",
           "important"
         );
 
@@ -512,7 +515,11 @@ export default function ExperienceClient({
         image?.style.setProperty(
           "transform",
           isMobile
-            ? `translate3d(0, ${(state.imageY * 0.12).toFixed(1)}px, 0) scale(${state.scale.toFixed(4)})`
+            ? `translate3d(0, ${(state.imageY * (
+              scene.dataset.chapter === "03"
+                ? 0.055
+                : 0.12
+            )).toFixed(1)}px, 0) scale(${state.scale.toFixed(4)})`
             : `translate3d(0, ${state.imageY.toFixed(1)}px, 0) scale(${state.scale.toFixed(4)})`,
           "important"
         );
@@ -761,7 +768,18 @@ export default function ExperienceClient({
           className={styles.chapter}
           key={chapter.number}
           data-chapter={chapter.number}
+          data-vanmotion-mobile-hero-pan={
+            chapter.number === "03"
+              ? "streetwear-chapter"
+              : undefined
+          }
         >
+          {chapter.number === "03" && (
+            <MobileHeroPan
+              key={chapter.image}
+              target="streetwear-chapter"
+            />
+          )}
           <div className={styles.chapterImage}>
             <Image
               src={chapter.image}
@@ -770,6 +788,9 @@ export default function ExperienceClient({
               sizes="100vw"
               quality={75}
               className={styles.chapterImageAsset}
+              data-vanmotion-mobile-hero-pan-image={
+                chapter.number === "03" ? "true" : undefined
+              }
             />
           </div>
 

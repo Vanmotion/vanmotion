@@ -1723,3 +1723,47 @@
   }
 }
 
+
+
+/* VANMOTION MOBILE SAFE FRAMING V5 */
+
+@media (max-width: 700px) {
+
+  .chapter[data-chapter="03"] .chapterImage {
+    inset: -4px 0 -12px !important;
+    transform-origin: center top;
+  }
+
+  .chapter[data-chapter="03"] .chapterImageAsset {
+    object-position: 56% 0% !important;
+  }
+}
+
+@media (max-width: 700px) and
+       (prefers-reduced-motion: no-preference) {
+
+  .chapter[data-chapter="03"] .chapterImage,
+  .chapter[data-chapter="03"]:hover .chapterImage {
+    transform:
+      translate3d(
+        0,
+        calc(var(--vm-image-y, 0px) * 0.055),
+        0
+      )
+      scale(var(--vm-image-scale, 1.035)) !important;
+  }
+}
+
+
+/* VANMOTION MOBILE PAN V6 */
+
+@media (max-width: 700px) {
+  .chapter[data-chapter="03"] {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .chapter[data-chapter="03"] .chapterImageAsset {
+    object-position:
+      var(--vm-streetwear-pan-x, 56%) 0% !important;
+  }
+}

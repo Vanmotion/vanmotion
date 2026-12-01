@@ -2907,3 +2907,17 @@
   }
 }
 
+
+
+/* VANMOTION MOBILE PAN V6 */
+
+@media (max-width: 720px) {
+  .hero {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .hero .heroImage {
+    object-position:
+      var(--vm-streetwear-pan-x, 56%) 12% !important;
+  }
+}
