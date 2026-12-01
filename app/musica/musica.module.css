@@ -2963,3 +2963,44 @@
   box-shadow: none !important;
   background: #000 !important;
 }
+
+/* VANMOTION_CINEMATIC_HEADER_V2 — transición cinematográfica sin corte.
+   La fotografía permanece intacta. No modifica tamaños ni navegación. */
+.header {
+  background: transparent;
+  border-bottom-color: transparent;
+  isolation: isolate;
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -52px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(5, 5, 5, 0.82) 0%,
+    rgba(5, 5, 5, 0.72) 30%,
+    rgba(5, 5, 5, 0.42) 58%,
+    rgba(5, 5, 5, 0.12) 82%,
+    rgba(5, 5, 5, 0) 100%);
+}
+
+.header .brand span,
+.header .navigation a {
+  color: #f5f2ed;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 8px rgba(0, 0, 0, 0.45);
+}
+
+.header .brand:focus-visible,
+.header .navigation a:focus-visible {
+  outline: 1px solid #f5f2ed;
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .header::before {
+    bottom: -42px;
+  }
+}
+/* FIN VANMOTION_CINEMATIC_HEADER_V2 */
