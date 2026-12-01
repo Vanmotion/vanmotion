@@ -345,6 +345,24 @@ export default function YouTubeRecommendationPlayer({
         const target = Math.max(0, sync.seconds + (sync.playing
           ? Math.max(0, (performance.now() - sync.sentAt) / 1000)
           : 0));
+        // VANMOTION_MONITOR_SYNC_V7: synchronize seeks even while paused.
+        // Applies to all engines, without changing existing playing-rate policy.
+        if (!sync.playing) {
+          safariInitialAlignedRef.current = false;
+          safariPlayingSinceRef.current = 0;
+          if (state === 1 || state === 3) player.pauseVideo?.();
+          const rate = player.getPlaybackRate?.();
+          if (typeof rate === "number" && rate !== 1) player.setPlaybackRate?.(1);
+          const now = performance.now();
+          // YouTube seekTo may start an unstarted player. Only seek a paused player.
+          if (state === 2 && typeof actual === "number" && Number.isFinite(actual) &&
+              Math.abs(target - actual) > 0.25 &&
+              (lastProjectionSeekRef.current === 0 || now - lastProjectionSeekRef.current > 1000)) {
+            lastProjectionSeekRef.current = now;
+            player.seekTo?.(target, true);
+          }
+          return;
+        }
         // Safari: permitir que YouTube estabilice la reproducción
         // antes de corregir el tiempo. Firefox conserva su ajuste.
         const safariProjection =

@@ -594,6 +594,29 @@ export default function HeroMusicMonitor({
     recommendationVideoTimestampRef.current = performance.now();
   }, [recommendationVideoPlaying, recommendationVideoTime]);
 
+  // VANMOTION_MONITOR_SYNC_V7: recover the projection after browser suspension.
+  useEffect(() => {
+    let lastWake = -Infinity;
+    const wake = () => {
+      if (document.hidden || !anchorRef.current?.isConnected) return;
+      const now = performance.now();
+      if (now - lastWake < 150) return;
+      lastWake = now;
+      if (recommendationVideoPlayingRef.current) setProjectionReadyFor(null);
+      window.dispatchEvent(new Event("vanmotion:music-projection-return"));
+    };
+    document.addEventListener("visibilitychange", wake);
+    document.addEventListener("fullscreenchange", wake);
+    document.addEventListener("webkitfullscreenchange", wake);
+    window.addEventListener("pageshow", wake);
+    return () => {
+      document.removeEventListener("visibilitychange", wake);
+      document.removeEventListener("fullscreenchange", wake);
+      document.removeEventListener("webkitfullscreenchange", wake);
+      window.removeEventListener("pageshow", wake);
+    };
+  }, []);
+
   // vanmotion-vimeo-projection
   useEffect(() => {
     if (!activeVimeoId || !recommendationVideoId) return;
@@ -656,7 +679,10 @@ export default function HeroMusicMonitor({
         if (
           disposed ||
           source !== sourcePlayer ||
-          !Number.isFinite(sourceTime)
+          target !== targetPlayer ||
+          sourceFrameRef !== findSourceFrame() ||
+          !Number.isFinite(sourceTime) ||
+          !Number.isFinite(targetTime)
         ) {
           return;
         }
@@ -704,11 +730,11 @@ export default function HeroMusicMonitor({
 
           const initialDrift = sourceTime - targetTime;
 
-          if (Math.abs(initialDrift) > 0.65) {
+          if (Math.abs(initialDrift) > 0.45) {
             if (
               !seeking &&
               (lastSeek === 0 ||
-                performance.now() - lastSeek > 2200)
+                performance.now() - lastSeek > 1500)
             ) {
               seeking = true;
               lastSeek = performance.now();
@@ -739,8 +765,8 @@ export default function HeroMusicMonitor({
           !sourcePaused &&
           !targetPaused &&
           !seeking &&
-          Math.abs(drift) > 0.18 &&
-          Math.abs(drift) < 0.9;
+          Math.abs(drift) > (currentRate === 1 ? 0.22 : 0.12) &&
+          Math.abs(drift) < 0.8;
 
         const desiredRate = smoothCorrection
           ? drift > 0 ? 1.08 : 0.92
@@ -777,22 +803,18 @@ export default function HeroMusicMonitor({
 
         const tolerance = sourcePaused
           ? 0.15
-          : rateSupported ? 0.9 : 0.45;
+          : rateSupported ? 0.8 : 0.45;
         if (
           !seeking &&
           (sourcePaused || !targetPaused) &&
           Math.abs(drift) > tolerance &&
-          (lastSeek === 0 || performance.now() - lastSeek > (force ? 1500 : 2200))
+          (lastSeek === 0 || performance.now() - lastSeek >
+            (Math.abs(drift) > 2 ? 1100 : force ? 1500 : 2200))
         ) {
           seeking = true;
           lastSeek = performance.now();
           void targetPlayer
             .setCurrentTime(Math.max(0, sourceTime))
-            .then(() => {
-              if (!disposed && source === sourcePlayer && target === targetPlayer) {
-                setProjectionReadyFor(recommendationVideoId);
-              }
-            })
             .catch(() => {
               // Retry the seek after playback becomes available.
             })
@@ -868,13 +890,19 @@ export default function HeroMusicMonitor({
       }
 
       disconnectSource();
+      initialAligned = false;
+      setProjectionReadyFor(null);
       connectingFrame = sourceFrame;
       const Player = VimeoPlayerConstructor;
       const player = new Player(sourceFrame);
       source = player;
       onSourcePlay = () => void sync(true);
       onSourcePause = () => void sync(true);
-      onSourceSeek = () => void sync(true);
+      onSourceSeek = () => {
+        initialAligned = false;
+        setProjectionReadyFor(null);
+        void sync(true);
+      };
       onSourceTime = () => void sync(false);
 
       void player
@@ -1077,7 +1105,9 @@ export default function HeroMusicMonitor({
 
     directVideoSyncRef.current = sync;
     const markReady = () => {
-      if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      if (!video.seeking &&
+          video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+          Math.abs(video.currentTime - recommendationVideoTimeRef.current) < 0.5) {
         setProjectionReadyFor(activeRecommendation?.id ?? null);
       }
     };
