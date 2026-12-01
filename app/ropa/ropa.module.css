@@ -2889,3 +2889,12 @@
     object-position: 44% 0%;
   }
 }
+
+
+/* VANMOTION MOBILE FRAMING V3 */
+
+@media (max-width: 720px) {
+  .hero .heroImage {
+    object-position: 57% 0%;
+  }
+}

@@ -1697,3 +1697,16 @@
 .chapter[data-chapter="03"] .chapterImage {
   transform-origin: center top;
 }
+
+
+/* VANMOTION MOBILE FRAMING V3 */
+
+@media (max-width: 700px) {
+  .heroStreet .heroStreetImage {
+    object-position: 54% 0% !important;
+  }
+
+  .chapter[data-chapter="03"] .chapterImageAsset {
+    object-position: 56% 0% !important;
+  }
+}

@@ -22,7 +22,9 @@ export default function MobileHeroPan() {
 
     const mobile = window.matchMedia("(max-width: 720px)");
     const section = pathname.replace(/^\/en-us(?=\/|$)/, "");
-    const storageKey = `vanmotion:mobile-hero-pan:v2:${section}`;
+    const storageKey = section === "/ropa"
+      ? `vanmotion:mobile-hero-pan:v3:${section}`
+      : `vanmotion:mobile-hero-pan:v2:${section}`;
     const rawSource = image.getAttribute("src") || "";
     const imageSource = (() => {
       try {
