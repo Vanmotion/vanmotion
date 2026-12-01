@@ -725,3 +725,42 @@
 @media (prefers-reduced-motion: reduce) {
   .switcher.switcher button[data-vm-immersive-toggle] { transition: none; }
 }
+
+
+
+/* VANMOTION FLAGS COLOR FIX V2 */
+
+.switcher.switcher button:is([aria-label="Español"], [aria-label="English"])[aria-pressed="true"] > span {
+  opacity: 1 !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+.switcher.switcher button:is([aria-label="Español"], [aria-label="English"])[aria-pressed="false"] > span {
+  opacity: 0.80 !important;
+  filter: saturate(0.60) !important;
+  -webkit-filter: saturate(0.60) !important;
+}
+
+
+/* VANMOTION FLAGS COLOR FIX V3 */
+
+.switcher.switcher button:is([aria-label="Español"], [aria-label="English"]) > span > img {
+  display: inline-block;
+  width: 1.3em;
+  height: 1.3em;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.switcher.switcher button:is([aria-label="Español"], [aria-label="English"])[aria-pressed="true"] > span {
+  opacity: 1 !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+.switcher.switcher button:is([aria-label="Español"], [aria-label="English"])[aria-pressed="false"] > span {
+  opacity: 0.78 !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}

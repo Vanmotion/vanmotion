@@ -256,7 +256,7 @@ export default function LanguageSwitcher() {
         aria-pressed={selectedLanguage === "es"}
         title="Español"
       >
-        <span aria-hidden="true">🇪🇸</span>
+        <span aria-hidden="true"><img src="/vanmotion-flags/es.svg" alt="" /></span>
       </button>
 
       <span aria-hidden="true">/</span>
@@ -274,7 +274,7 @@ export default function LanguageSwitcher() {
         aria-pressed={selectedLanguage === "en"}
         title="English"
       >
-        <span aria-hidden="true">🇬🇧</span>
+        <span aria-hidden="true"><img src="/vanmotion-flags/gb.svg" alt="" /></span>
       </button>
 
       <ImmersiveMode language={selectedLanguage} />
