@@ -2318,22 +2318,35 @@
    VANMOTION · EDITORIAL REVEAL · PRUEBA LOCAL
    ========================================================= */
 
+/* VANMOTION · CATALOGO SIEMPRE VISIBLE */
 .collectionCard {
-  opacity: 0;
-  clip-path: inset(100% 0 0 0);
-  transform: translateY(26px);
-  transition:
-    opacity 700ms ease,
-    clip-path 950ms cubic-bezier(.2,.72,.2,1),
-    transform 950ms cubic-bezier(.2,.72,.2,1);
-  transition-delay:
-    calc(var(--vm-card-index, 0) * 75ms);
+  opacity: 1;
+  clip-path: none;
+  transform: none;
 }
 
 .collectionCardVisible {
   opacity: 1;
-  clip-path: inset(0 0 0 0);
-  transform: translateY(0);
+  clip-path: none;
+  transform: none;
+}
+
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .collectionCardVisible {
+    animation: vmCollectionCardIn 750ms cubic-bezier(.2,.72,.2,1) both;
+    animation-delay: calc(var(--vm-card-index, 0) * 75ms);
+  }
+}
+
+@keyframes vmCollectionCardIn {
+  from {
+    opacity: .65;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .collectionMedia {

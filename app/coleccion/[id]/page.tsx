@@ -1,3 +1,4 @@
+import VehicleDescription from "./VehicleDescription";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Image from "next/image";
@@ -919,43 +920,7 @@ export default async function PublicVehiclePage({
               )}
             </div>
 
-            <div className={styles.detailGrid}>
-              {details.map((detail) => (
-                <VehicleDetail
-                  key={detail.label}
-                  label={detail.label}
-                  value={detail.value}
-                />
-              ))}
-            </div>
-
-            {!isFordLabVehicle && (
-            <section
-              className={styles.sideDescription}
-              aria-labelledby="vehicle-description-title"
-            >
-              <h3 id="vehicle-description-title">
-                {content.information.heading}
-              </h3>
-              <p>{vehicleDescription}</p>
-            </section>
-            )}
-
-            {isFordLabVehicle && (
-              <a className={styles.fordLabJump} href="#ford-custom-lab">
-                <span><strong>{language === "es" ? "EXPLORA LA FORD EN 360°" : "EXPLORE THE FORD IN 360°"}</strong>
-                  <small>{language === "es" ? "Personaliza llantas, pintura, neumáticos y accesorios" : "Customize wheels, paint, tyres and accessories"}</small></span>
-                <i aria-hidden="true">↗</i>
-              </a>
-            )}
-
-            {isEmblem ? (
-              <section className={styles.emblemPanel}>
-                <p>{content.emblem.badge}</p>
-                <h3>{content.emblem.title}</h3>
-                <span>{content.emblem.description}</span>
-              </section>
-            ) : (
+            {!isEmblem && (
               <details className={styles.contactDisclosure}>
                 <summary>
                   <span>{content.contact.title}</span>
@@ -1016,6 +981,44 @@ export default async function PublicVehiclePage({
                 </button>
                 </form>
               </details>
+            )}
+
+            <div className={styles.detailGrid}>
+              {details.map((detail) => (
+                <VehicleDetail
+                  key={detail.label}
+                  label={detail.label}
+                  value={detail.value}
+                />
+              ))}
+            </div>
+
+            {!isFordLabVehicle && (
+            <section
+              className={styles.sideDescription}
+              aria-labelledby="vehicle-description-title"
+            >
+              <h3 id="vehicle-description-title">
+                {content.information.heading}
+              </h3>
+              <VehicleDescription text={vehicleDescription} />
+            </section>
+            )}
+
+            {isFordLabVehicle && (
+              <a className={styles.fordLabJump} href="#ford-custom-lab">
+                <span><strong>{language === "es" ? "EXPLORA LA FORD EN 360°" : "EXPLORE THE FORD IN 360°"}</strong>
+                  <small>{language === "es" ? "Personaliza llantas, pintura, neumáticos y accesorios" : "Customize wheels, paint, tyres and accessories"}</small></span>
+                <i aria-hidden="true">↗</i>
+              </a>
+            )}
+
+            {isEmblem && (
+              <section className={styles.emblemPanel}>
+                <p>{content.emblem.badge}</p>
+                <h3>{content.emblem.title}</h3>
+                <span>{content.emblem.description}</span>
+              </section>
             )}
           </aside>
         </section>

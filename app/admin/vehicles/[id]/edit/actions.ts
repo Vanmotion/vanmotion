@@ -835,17 +835,14 @@ export async function updateVehicle(
     );
   }
 
-  /*
-   * Traducimos siempre al guardar.
-   * Así corregimos vehículos antiguos cuya descripción inglesa
-   * quedó guardada anteriormente en español.
-   */
+  // Conservar la traducción si la descripción no cambia.
+  const previousDescription = vehicle.description?.trim() || null;
   const descriptionEn =
-    description === null
-      ? null
-      : await translateVehicleDescriptionToEnglish(
-          description,
-        );
+    description === previousDescription
+      ? vehicle.descriptionEn
+      : description === null
+        ? null
+        : await translateVehicleDescriptionToEnglish(description);
 
   validateSelection({
     value: fuel,

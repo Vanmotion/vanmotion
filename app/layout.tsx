@@ -229,7 +229,7 @@ export default async function RootLayout({
         "CSS Nectar Site of the Day 2026 — VANMOTION Cars · Music · Clothing",
         "CSS Winner Nominee 2026 — VANMOTION Cars · Music · Clothing",
         "CSS Design Awards Special Kudos 2026 — VANMOTION",
-        "WebsiteAwards.es Nominee 2026 — VANMOTION · E-commerce",
+        "WebsiteAwards.es Top 50 2026 — VANMOTION · Rank 33 of 56 · E-commerce",
       ],
 
       subjectOf: [

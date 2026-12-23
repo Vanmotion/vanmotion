@@ -191,10 +191,7 @@ export default function CollectionMotion() {
             card.classList.add(
               styles.collectionCardVisible,
             );
-          } else {
-            card.classList.remove(
-              styles.collectionCardVisible,
-            );
+            observer.unobserve(card);
           }
         });
       },

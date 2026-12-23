@@ -6,13 +6,14 @@ const siteUrl = "https://www.vanmotion.es";
 const pageUrl = `${siteUrl}/en-us/reconocimientos`;
 const title = "Awards | VANMOTION Automotive Culture";
 const description =
-  "Digital recognition for VANMOTION from CSS Design Awards, WD Awards, CSS Nectar, CSS Winner and WebsiteAwards.es. An automotive culture, music and streetwear project born in Madrid.";
+  "Digital recognition for VANMOTION from CSS Design Awards, WD Awards, CSS Nectar, CSS Winner WebsiteAwards.es Top 50 2026 and Web Designer Depot. An automotive culture, music and streetwear project born in Madrid.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
   description,
   keywords: [
     "VANMOTION awards",
+    "Web Designer Depot",
     "Awwwards",
     "Awwwards Nominee 2026",
     "CSS Design Awards",
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
     "Best UX Design",
     "Best Innovation",
     "WD Awards",
+    "WebsiteAwards.es Top 50 2026",
     "CSS Nectar",
     "CSS Winner",
     "automotive culture",

@@ -17,14 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
   const description =
     language === "es"
-      ? "Premios y reconocimientos de VANMOTION en diseño web y experiencia digital: CSS Design Awards, CSS Nectar, CSS Winner y WD Awards."
-      : "Digital recognition for VANMOTION from CSS Design Awards, WD Awards, CSS Nectar, CSS Winner and WebsiteAwards.es. An automotive culture, music and streetwear project born in Madrid.";
+      ? "Premios y reconocimientos de VANMOTION en diseño web y experiencia digital: CSS Design Awards, CSS Nectar, CSS Winner, WD Awards, WebsiteAwards.es Top 50 2026 y Web Designer Depot."
+      : "Digital recognition for VANMOTION from CSS Design Awards, WD Awards, CSS Nectar, CSS Winner WebsiteAwards.es Top 50 2026 and Web Designer Depot. An automotive culture, music and streetwear project born in Madrid.";
 
   return {
     title: { absolute: title },
     description,
     keywords: [
       "VANMOTION awards",
+      "Web Designer Depot",
       "Awwwards",
       "Awwwards Nominee 2026",
       "CSS Design Awards",
@@ -33,6 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Best UX Design",
       "Best Innovation",
       "WD Awards",
+      "WebsiteAwards.es Top 50 2026",
       "CSS Nectar",
       "CSS Winner",
       "automotive culture",
@@ -233,20 +235,21 @@ const awards: {
   },
   {
     name: {
-      es: "WebsiteAwards.es — Nominada 2026",
-      en: "WebsiteAwards.es — Nominee 2026",
+      es: "WebsiteAwards.es — Top 50 · 2026",
+      en: "WebsiteAwards.es — Top 50 · 2026",
     },
     category: {
-      es: "E-commerce · Circuito Master",
-      en: "E-commerce · Master Circuit",
+      es: "E-commerce · Puesto 33 de 56",
+      en: "E-commerce · Rank 33 of 56",
     },
     description: {
-      es: "VANMOTION ha sido seleccionada y publicada como nominada en la convocatoria Mejor Web 2026 de WebsiteAwards.es, dentro de la categoría E-commerce y el circuito Master.",
-      en: "VANMOTION has been selected and published as a nominee in the WebsiteAwards.es Best Website 2026 competition, in the E-commerce category and Master circuit.",
+      es: "VANMOTION obtuvo la distinción Top 50 Mejor Web 2026 de WebsiteAwards.es el 15 de diciembre de 2026, alcanzando el puesto 33 entre 56 candidaturas. Diploma oficial WA26-T50-0033.",
+      en: "VANMOTION received the WebsiteAwards.es Top 50 Best Website 2026 recognition on December 15, 2026, ranking 33rd among 56 candidates. Official diploma WA26-T50-0033.",
     },
     url: "https://www.websiteawards.es/sitios/96e548ac-3e0b-4595-954e-6eb856453a16",
-    image: "/reconocimientos/websiteawards-2026.png",
-    alt: "WebsiteAwards.es Nominada 2026 VANMOTION",
+    certificateUrl: "/reconocimientos/websiteawards-top-50-2026.pdf",
+    image: "/reconocimientos/websiteawards-top-50-2026-diploma-hd.png",
+    alt: "WebsiteAwards.es Top 50 Mejor Web 2026 VANMOTION",
   },
 ];
 
@@ -302,7 +305,7 @@ export async function ReconocimientosContent({
     image: awards.map(
       (award) => `https://www.vanmotion.es${award.image}`,
     ),
-    sameAs: [...awards.map((award) => award.url), "https://www.awwwards.com/sites/vanmotion"],
+    sameAs: ["https://webdesignerdepot.com/showcase/vanmotion/", ...awards.map((award) => award.url), "https://www.awwwards.com/sites/vanmotion"],
   };
 
   return (
@@ -326,7 +329,7 @@ export async function ReconocimientosContent({
           </div>
 
           <p className={styles.counter}>
-            2026 · {String(certificates.length + 1 + (websiteAwards ? 1 : 0)).padStart(2, "0")}
+            2026 · {String(certificates.length + 2 + (websiteAwards ? 1 : 0)).padStart(2, "0")}
           </p>
         </header>
 
@@ -420,6 +423,61 @@ export async function ReconocimientosContent({
               </footer>
             </a>
           )}
+
+          <a
+            href="https://webdesignerdepot.com/showcase/vanmotion/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Web Designer Depot — ${language === "es" ? "Reconocimiento editorial" : "Editorial recognition"} — ${content.official}`}
+            className={`${styles.certificate} ${styles.awardLink} ${styles.editorialCertificate}`}
+          >
+            <div className={styles.editorialDocument}>
+              <div className={styles.editorialIdentity}>
+                <Image
+                  src="/reconocimientos/web-designer-depot.svg"
+                  alt=""
+                  width={44}
+                  height={44}
+                  unoptimized
+                  className={styles.editorialLogo}
+                />
+                <span>Web Designer Depot</span>
+              </div>
+
+              <span className={styles.editorialDistinction}>
+                FEATURED SHOWCASE
+              </span>
+
+              <div className={styles.editorialCover}>
+                <Image
+                  src="/reconocimientos/web-designer-depot-showcase.webp"
+                  alt={language === "es"
+                    ? "Portada de VANMOTION publicada en Web Designer Depot"
+                    : "VANMOTION homepage featured by Web Designer Depot"}
+                  width={1600}
+                  height={1000}
+                  sizes="(max-width: 640px) 90vw, 18vw"
+                  className={styles.editorialImage}
+                />
+              </div>
+
+              <span className={styles.editorialCategory}>
+                PHOTO &amp; VIDEO
+              </span>
+
+              <time dateTime="2026-09-03" className={styles.editorialDate}>
+                {language === "es" ? "03 SEPTIEMBRE 2026" : "03 SEPTEMBER 2026"}
+              </time>
+            </div>
+            <footer className={styles.certificateMeta}>
+              <span>{String(certificates.length + 2 + (websiteAwards ? 1 : 0)).padStart(2, "0")}</span>
+              <div>
+                <strong>Web Designer Depot</strong>
+                <small>{language === "es" ? "Reconocimiento editorial internacional" : "International editorial recognition"}</small>
+              </div>
+              <span className={styles.officialArrow} aria-hidden="true">↗</span>
+            </footer>
+          </a>
         </section>
 
         <footer className={styles.footer}>

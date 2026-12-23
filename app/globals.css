@@ -46,3 +46,21 @@ button{
     position:relative; display:block; height:calc(100dvh - var(--vm-video-dock-height, 218px)); overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; scroll-padding-block-end:12px;
   }
 }
+
+/* VM COMMERCE DOCK V01: protect commercial content without remounting media. */
+html:has([data-vm-commerce-detail="true"] aside[data-vm-video-expanded="false"]),
+body:has([data-vm-commerce-detail="true"] aside[data-vm-video-expanded="false"]) {
+  height: 100%;
+  overflow: hidden;
+}
+
+body:has([data-vm-commerce-detail="true"] aside[data-vm-video-expanded="false"])
+[data-vm-page-viewport] {
+  position: relative;
+  display: block;
+  height: calc(100dvh - var(--vm-commerce-player-space, 116px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scroll-padding-block-end: 16px;
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Language } from "@/app/language";
+import type { ReactNode } from "react";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -30,10 +31,12 @@ export default function ExperienceClient({
   language,
   initialPeriod,
   initialWeather,
+  vehicleSelection,
 }: {
   language: Language;
   initialPeriod: Period;
   initialWeather: WeatherState;
+  vehicleSelection?: ReactNode;
 }) {
   const pathname = usePathname();
 
@@ -213,7 +216,23 @@ export default function ExperienceClient({
         scene.style.setProperty("--vm-image-scale", scale.toFixed(3));
         /* VANMOTION_DEPTH_V4 */
         const isMobile = window.innerWidth <= 700;
-        const parallax = (0.5 - progress) * (isMobile ? 128 : 96);
+        /* VANMOTION · DESKTOP SEAM FIX */
+        const rawParallax = (0.5 - progress) * (isMobile ? 128 : 96);
+        const imageScale = Number(scale.toFixed(3));
+        const inset = rect.height * 0.02;
+        const expansion = rect.height * 1.04 * (imageScale - 1);
+        const topAligned = scene.dataset.chapter === "03";
+
+        const topSafe = Math.max(
+          0, inset + (topAligned ? 0 : expansion / 2) - 2
+        );
+        const bottomSafe = Math.max(
+          0, inset + (topAligned ? expansion : expansion / 2) - 2
+        );
+
+        const parallax = isMobile
+          ? rawParallax
+          : clamp(rawParallax, -bottomSafe, topSafe);
         const distance = 1 - visibility;
         scene.style.setProperty("--vm-image-y", `${parallax.toFixed(1)}px`);
         scene.style.setProperty("--vm-text-z", `${(-(isMobile ? 145 : 60) * distance).toFixed(1)}px`);
@@ -817,6 +836,8 @@ export default function ExperienceClient({
           </div>
         </section>
       ))}
+
+      {vehicleSelection}
 
       <section
         className={styles.communityTeaser}

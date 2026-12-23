@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getCurrentLanguage } from "@/app/lib/language";
 import { getExperienceEnvironment } from "@/app/lib/experience-section-image";
 import ExperienceClient from "./ExperienceClient";
+import HomeVehicleSelection from "./HomeVehicleSelection";
 
 export async function generateMetadata(): Promise<Metadata> {
   const language = await getCurrentLanguage();
@@ -42,6 +43,7 @@ export default async function ExperiencePage() {
       language={language}
       initialPeriod={environment.period}
       initialWeather={environment.weather}
+      vehicleSelection={<HomeVehicleSelection language={language} />}
     />
   );
 }
