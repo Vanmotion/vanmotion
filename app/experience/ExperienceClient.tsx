@@ -1,7 +1,6 @@
 "use client";
 
 import type { Language } from "@/app/language";
-import type { ReactNode } from "react";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -31,12 +30,10 @@ export default function ExperienceClient({
   language,
   initialPeriod,
   initialWeather,
-  vehicleSelection,
 }: {
   language: Language;
   initialPeriod: Period;
   initialWeather: WeatherState;
-  vehicleSelection?: ReactNode;
 }) {
   const pathname = usePathname();
 
@@ -836,8 +833,6 @@ export default function ExperienceClient({
           </div>
         </section>
       ))}
-
-      {vehicleSelection}
 
       <section
         className={styles.communityTeaser}
