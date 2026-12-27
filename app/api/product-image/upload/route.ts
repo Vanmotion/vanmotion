@@ -43,17 +43,25 @@ const ALLOWED_VIEWS =
     "DETAIL",
   ]);
 
-const MANAGED_PRODUCT_SLUGS =
-  new Set([
-    "carpe-diem-black-edition-drop-01",
-    "carpe-diem-hombre-azul-ford-e150-drop-01",
-    "carpe-diem-mujer-negra-drop-01",
-    "carpe-diem-mujer-azul-ford-e150-drop-01",
-    "bomber-hombre-negra-drop-01",
-    "bomber-hombre-azul-ford-e150-drop-01",
-    "bomber-mujer-negra-drop-01",
-    "bomber-mujer-azul-ford-e150-drop-01",
-  ]);
+const MANAGED_PRODUCT_SLUGS = new Set([
+  "carpe-diem-black-edition-drop-01",
+  "carpe-diem-hombre-azul-ford-e150-drop-01",
+  "carpe-diem-mujer-negra-drop-01",
+  "carpe-diem-mujer-azul-ford-e150-drop-01",
+  "bomber-hombre-negra-drop-01",
+  "bomber-hombre-azul-ford-e150-drop-01",
+  "bomber-mujer-negra-drop-01",
+  "bomber-mujer-azul-ford-e150-drop-01",
+  "cargo-utility-hombre-antracita-drop-01",
+  "cargo-utility-mujer-antracita-drop-01",
+  "crewneck-unisex-antracita-drop-01",
+  "urban-puffer-black-drop-02",
+  "polar-expedition-black-drop-02",
+  "heavyweight-hoodie-black-drop-02",
+  "heavyweight-crewneck-black-drop-02",
+  "motion-softshell-black-drop-02",
+  "urban-beanie-black-drop-02",
+]);
 
 type ProductImageView =
   | "LIFESTYLE"
