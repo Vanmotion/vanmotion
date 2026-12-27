@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/app/lib/prisma";
 import { stripe } from "@/app/lib/stripe";
+import { CLOTHING_PRICES_VISIBLE } from "@/app/lib/clothing-sales";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,6 +37,9 @@ type CheckoutBody = {
 export async function POST(
   request: NextRequest,
 ) {
+  if (!CLOTHING_PRICES_VISIBLE) {
+    return NextResponse.json({ error: "Venta temporalmente desactivada." }, { status: 409 });
+  }
   try {
     const priceId =
       process.env.STRIPE_CARPE_DIEM_PRICE_ID;

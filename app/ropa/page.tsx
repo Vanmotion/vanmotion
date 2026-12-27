@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { getCurrentLanguage } from "@/app/lib/language";
+import { CLOTHING_PRICES_VISIBLE } from "@/app/lib/clothing-sales";
 import { getDailyNews } from "@/app/lib/daily-news";
 import { prisma } from "@/app/lib/prisma";
 import NewsThumbnail from "@/app/components/news/NewsThumbnail";
@@ -510,7 +511,7 @@ export default async function RopaPage() {
                         {productType} · {productText.color ?? "VANMOTION"}
                       </span>
                       <strong>
-                        {product.slug.endsWith("-drop-02") && product.status === "COMING_SOON"
+                        {!CLOTHING_PRICES_VISIBLE || (product.slug.endsWith("-drop-02") && product.status === "COMING_SOON")
                           ? (language === "es" ? "Próximamente" : "Coming soon")
                           : Number(product.price) > 0
                           ? formattedPrice

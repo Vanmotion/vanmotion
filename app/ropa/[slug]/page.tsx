@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getCurrentLanguage } from "@/app/lib/language";
+import { CLOTHING_PRICES_VISIBLE } from "@/app/lib/clothing-sales";
 import { prisma } from "@/app/lib/prisma";
 import { resolveProductImageUrl } from "@/app/lib/product-image-overrides";
 
@@ -126,6 +127,7 @@ function getEffectiveProductStatus(
     return storedStatus;
   }
 
+  if (!CLOTHING_PRICES_VISIBLE) return "COMING_SOON";
   return totalStock > 0 ? "AVAILABLE" : "SOLD_OUT";
 }
 
@@ -379,7 +381,7 @@ export default async function ProductPage({
           ]
         : undefined,
     offers:
-      Number(product.price) > 0
+      CLOTHING_PRICES_VISIBLE && Number(product.price) > 0
         ? {
             "@type": "Offer",
             url: canonicalUrl,
@@ -489,7 +491,7 @@ export default async function ProductPage({
             {productText.subtitle ? <h2>{productText.subtitle}</h2> : null}
           </div>
 
-          {productStatus !== "COMING_SOON" && Number(product.price) > 0 ? (
+          {CLOTHING_PRICES_VISIBLE && productStatus !== "COMING_SOON" && Number(product.price) > 0 ? (
             <strong>
               {new Intl.NumberFormat(
                 language === "es" ? "es-ES" : "en-GB",
@@ -573,15 +575,17 @@ export default async function ProductPage({
               </p>
             ) : null}
 
+            {CLOTHING_PRICES_VISIBLE || productStatus === "COMING_SOON" ? (
             <ProductPurchasePanel
               language={language}
               productName={productText.name}
               productSlug={product.slug}
-              price={Number(product.price)}
+              price={CLOTHING_PRICES_VISIBLE ? Number(product.price) : 0}
               currency={product.currency}
               status={productStatus}
               variants={productVariants}
             />
+            ) : null}
           </aside>
         </div>
       </section>
