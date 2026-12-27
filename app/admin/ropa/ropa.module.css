@@ -800,3 +800,66 @@
     width: 100%;
   }
 }
+
+/* Edición independiente de las descripciones públicas. */
+.descriptionSection {
+  padding: 22px 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.descriptionSummary {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.95rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.descriptionForm {
+  margin-top: 22px;
+}
+
+.descriptionFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.descriptionTextarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 150px;
+  margin-top: 9px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.38);
+  color: #fff;
+  font: inherit;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.descriptionTextarea:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.045);
+}
+
+.descriptionFooter {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+@media (max-width: 760px) {
+  .descriptionFields {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .descriptionSection {
+    padding: 18px;
+  }
+}

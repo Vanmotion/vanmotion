@@ -9,6 +9,7 @@ import {
   createWinterCollectionAction,
   removeProductImageAction,
   updateProductAction,
+  updateProductDescriptionAction,
 } from "./actions";
 
 import styles from "./ropa.module.css";
@@ -191,7 +192,7 @@ export default async function ClothingAdminPage() {
           <p className={styles.eyebrow}>Tienda</p>
           <h1 className={styles.pageTitle}>Ropa VANMOTION</h1>
           <p className={styles.pageDescription}>
-            Gestiona las imágenes, precios, estados, stock por talla y
+            Gestiona las descripciones, imágenes, precios, estados, stock por talla y
             visibilidad de las colecciones Drop 01 y Drop 02.
           </p>
         </div>
@@ -529,6 +530,44 @@ export default async function ClothingAdminPage() {
                     </div>
                   </form>
                 </div>
+
+                <details className={styles.descriptionSection}>
+                  <summary className={styles.descriptionSummary}>
+                    Editar descripción de la ficha (ES / EN)
+                  </summary>
+                  <form action={updateProductDescriptionAction} className={styles.descriptionForm}>
+                    <input type="hidden" name="productId" value={product.id} />
+                    <div className={styles.descriptionFields}>
+                      <label className={styles.field}>
+                        <span className={styles.fieldLabel}>Descripción en español</span>
+                        <textarea
+                          className={styles.descriptionTextarea}
+                          name="description"
+                          defaultValue={product.description ?? ""}
+                          rows={6}
+                          maxLength={10000}
+                        />
+                      </label>
+                      <label className={styles.field}>
+                        <span className={styles.fieldLabel}>Description in English</span>
+                        <textarea
+                          className={styles.descriptionTextarea}
+                          name="descriptionEn"
+                          defaultValue={product.descriptionEn ?? ""}
+                          rows={6}
+                          maxLength={10000}
+                        />
+                      </label>
+                    </div>
+                    <div className={styles.descriptionFooter}>
+                      <SubmitButton
+                        idleText="Guardar descripción"
+                        pendingText="Guardando..."
+                        className={styles.primaryButton}
+                      />
+                    </div>
+                  </form>
+                </details>
               </article>
             );
           })}

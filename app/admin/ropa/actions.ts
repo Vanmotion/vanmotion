@@ -828,8 +828,7 @@ export async function createVanmotionClothingCollectionAction(): Promise<void> {
         collection: configuration.collection,
         category: "CLOTHING",
         productType: configuration.productType,
-        description: configuration.description,
-        descriptionEn: configuration.descriptionEn,
+        // Las descripciones existentes se gestionan desde Administración.
         material: configuration.material,
         color: configuration.color,
         sortOrder: configuration.sortOrder,
@@ -1116,6 +1115,33 @@ export async function createWinterCollectionAction(): Promise<void> {
   refreshClothingPages();
   for (const configuration of configurations) revalidatePath("/ropa/" + configuration.slug);
   revalidatePath("/sitemap.xml");
+}
+
+export async function updateProductDescriptionAction(
+  formData: FormData,
+): Promise<void> {
+  await requireAdminSession();
+  const productId = requiredString(formData, "productId");
+  const managedProduct = await requireManagedProduct(productId);
+
+  function descriptionValue(field: string): string | null {
+    const value = formData.get(field);
+    if (typeof value !== "string" || value.length > 10000) {
+      throw new Error("Descripción no válida.");
+    }
+    return value.trim() || null;
+  }
+
+  await prisma.product.update({
+    where: { id: productId },
+    data: {
+      description: descriptionValue("description"),
+      descriptionEn: descriptionValue("descriptionEn"),
+    },
+  });
+
+  refreshClothingPages();
+  revalidatePath("/ropa/" + managedProduct.slug);
 }
 
 export async function updateProductAction(formData: FormData): Promise<void> {
